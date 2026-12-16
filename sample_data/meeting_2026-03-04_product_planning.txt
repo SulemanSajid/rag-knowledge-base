@@ -1,0 +1,17 @@
+Product Planning Meeting - 2026-03-04
+Attendees: Priya Nair (Product), Daniel Ortiz (Engineering), Mei Lin (Marketing)
+
+Summary
+The team agreed to launch the Summit 2 tent on June 15, 2026 at a price of $329. The target weight is 1.9 kg.
+
+The Beam 3 headlamp (project code H3) is delayed to Q4 because the supplier lead time is 14 weeks and cannot be shortened.
+
+Decisions
+1. Summit 2 launch date is June 15, 2026.
+2. Marketing budget for the Summit 2 launch campaign is $45,000.
+3. H3 headlamp moves to Q4 2026.
+
+Action items
+- Daniel to finalize waterproofing tests by April 10.
+- Mei to prepare the launch campaign plan and share it by April 1.
+- Priya to confirm retail partner list by March 20.

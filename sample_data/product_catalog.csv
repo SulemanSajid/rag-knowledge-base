@@ -1,0 +1,9 @@
+sku,name,category,price_usd,weight_kg,warranty_years
+TNT-001,Ridge 2 Tent,Tents,219.0,2.4,5
+TNT-002,Summit 2 Tent,Tents,329.0,1.9,5
+SLP-001,Alpine 20F Sleeping Bag,Sleeping bags,189.0,1.3,3
+SLP-002,Cloud 35F Sleeping Bag,Sleeping bags,129.0,0.9,3
+BPK-001,Trail 45L Backpack,Backpacks,159.0,1.5,lifetime
+BPK-002,Day 22L Backpack,Backpacks,79.0,0.6,lifetime
+STV-001,Pocket Stove,Stoves,49.0,0.2,2
+HDL-001,Beam 2 Headlamp,Headlamps,39.0,0.1,1

@@ -1,0 +1,15 @@
+Customer Support Review - 2026-05-12
+Attendees: Sara Khan (Support Lead), Tom Becker (Operations), Priya Nair (Product)
+
+Metrics for April
+Average first response time was 6.2 hours against a target of 4 hours. Customer satisfaction (CSAT) was 4.3 out of 5.
+The top complaint category was shipping delays at 38% of tickets, followed by returns at 24%.
+
+Decisions
+1. Hire 2 temporary support agents for June through August.
+2. Add a live chat widget to the website by June 30.
+3. Review carrier performance with Tom before the next meeting.
+
+Action items
+- Sara to update the customer FAQ by May 30.
+- Tom to share carrier delay data by May 20.

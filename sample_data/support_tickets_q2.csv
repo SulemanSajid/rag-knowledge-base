@@ -1,0 +1,31 @@
+ticket_id,date,category,priority,status,resolution_hours
+T-1001,2026-04-05,Billing,P3,Closed,3.3
+T-1002,2026-04-04,Product defect,P3,Pending,
+T-1003,2026-04-17,Return request,P1,Closed,5.0
+T-1004,2026-04-03,Return request,P1,Open,
+T-1005,2026-04-14,Shipping delay,P3,Pending,
+T-1006,2026-04-08,Account access,P1,Closed,28.1
+T-1007,2026-04-02,Return request,P1,Open,
+T-1008,2026-04-28,Return request,P2,Pending,
+T-1009,2026-04-05,Account access,P1,Open,
+T-1010,2026-04-10,Account access,P3,Pending,
+T-1011,2026-04-04,Account access,P3,Closed,31.0
+T-1012,2026-04-04,Account access,P3,Closed,4.0
+T-1013,2026-04-20,Return request,P2,Closed,33.0
+T-1014,2026-04-25,Product defect,P2,Open,
+T-1015,2026-04-15,Product defect,P2,Pending,
+T-1016,2026-04-26,Return request,P3,Closed,37.7
+T-1017,2026-04-19,Product defect,P3,Closed,24.3
+T-1018,2026-04-24,Billing,P2,Closed,29.6
+T-1019,2026-04-04,Account access,P2,Closed,8.8
+T-1020,2026-04-05,Billing,P2,Closed,2.8
+T-1021,2026-04-25,Account access,P3,Closed,38.1
+T-1022,2026-04-11,Product defect,P3,Closed,24.3
+T-1023,2026-04-03,Shipping delay,P2,Open,
+T-1024,2026-04-23,Shipping delay,P1,Open,
+T-1025,2026-04-21,Account access,P3,Closed,39.6
+T-1026,2026-04-23,Billing,P3,Closed,17.3
+T-1027,2026-04-12,Return request,P3,Open,
+T-1028,2026-04-16,Shipping delay,P1,Closed,37.1
+T-1029,2026-04-24,Return request,P2,Closed,19.4
+T-1030,2026-04-03,Return request,P2,Open,
