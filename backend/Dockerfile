@@ -5,10 +5,15 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir --default-timeout=120 --retries 10 -r requirements.txt
 
-COPY app ./app
+COPY backend/app ./app
+COPY backend/tests ./tests
+COPY backend/pytest.ini .
+COPY sample_data /sample_data
+
+ENV SAMPLE_DATA_DIR=/sample_data
 
 EXPOSE 8000
 

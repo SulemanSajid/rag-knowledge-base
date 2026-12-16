@@ -1,15 +1,27 @@
 """FastAPI application entry point."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, status
 from fastapi.responses import JSONResponse
 import psycopg
 
 from app.config import settings
 from app.db import check_database_connection
+from app.db.migrations import run_migrations
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Apply database migrations before serving requests."""
+    run_migrations(settings.database_url)
+    yield
 
 app = FastAPI(
     title="Production RAG Knowledge Base",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 

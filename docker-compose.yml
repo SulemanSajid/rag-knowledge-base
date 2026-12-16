@@ -17,7 +17,8 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-openai}
@@ -26,6 +27,11 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-50}
+      SAMPLE_DATA_DIR: ${SAMPLE_DATA_DIR:-/sample_data}
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/tests:/app/tests
+      - ./sample_data:/sample_data
     ports:
       - "8000:8000"
     depends_on:
