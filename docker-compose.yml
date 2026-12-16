@@ -30,6 +30,7 @@ services:
       SAMPLE_DATA_DIR: ${SAMPLE_DATA_DIR:-/sample_data}
     volumes:
       - ./backend/app:/app/app
+      - ./backend/scripts:/app/scripts
       - ./backend/tests:/app/tests
       - ./sample_data:/sample_data
     ports:

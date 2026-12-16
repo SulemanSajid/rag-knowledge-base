@@ -9,6 +9,7 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir --default-timeout=120 --retries 10 -r requirements.txt
 
 COPY backend/app ./app
+COPY backend/scripts ./scripts
 COPY backend/tests ./tests
 COPY backend/pytest.ini .
 COPY sample_data /sample_data

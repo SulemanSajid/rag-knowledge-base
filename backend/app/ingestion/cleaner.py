@@ -1,17 +1,25 @@
 """Text cleanup and extraction-quality checks."""
 
-from collections import Counter
+from collections import defaultdict
 from dataclasses import dataclass
 import logging
-import math
 import re
+from statistics import median
 from typing import Sequence
 
 from app.logging import log_stage_latency
-from app.ingestion.parsers import ParsedRecord, normalize_extracted_text
+from app.ingestion.parsers import (
+    ParsedRecord,
+    TextLineMetadata,
+    normalize_extracted_text,
+)
 
 logger = logging.getLogger(__name__)
 MIN_EXTRACTED_CHARACTERS = 100
+_PAGE_NUMBER = re.compile(
+    r"^(?:page\s+\d+(?:\s+of\s+\d+)?|\d+\s+of\s+\d+|-\s*\d+\s*-)$",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -24,29 +32,65 @@ class CleaningResult:
 
 
 def _normalized_line(line: str) -> str:
-    """Normalize a line for repeated-header/footer comparison."""
-    return re.sub(r"\s+", " ", line).strip().casefold()
+    """Normalize spacing, case, and digits for repeated-line comparison."""
+    normalized = re.sub(r"\s+", " ", line).strip().casefold()
+    return re.sub(r"\d+", "#", normalized)
+
+
+def _is_margin_line(line: TextLineMetadata) -> bool:
+    """Check whether a PDF line is positioned in its page's top or bottom margin."""
+    return (
+        line["y0"] <= line["page_height"] * 0.08
+        or line["y1"] >= line["page_height"] * 0.92
+    )
 
 
 def _repeated_boundary_lines(records: Sequence[ParsedRecord]) -> set[str]:
-    """Find lines repeated near the top or bottom of multiple page records."""
+    """Find normalized lines repeated on enough pages and only in page margins."""
     page_records = [record for record in records if record["page_number"] is not None]
     if len(page_records) < 2:
         return set()
 
-    boundary_lines: list[str] = []
+    pages_by_line: dict[str, set[int]] = defaultdict(set)
     for record in page_records:
-        lines = [line.strip() for line in record["text"].splitlines() if line.strip()]
-        page_boundary_lines = lines[:2] + lines[-2:]
-        boundary_lines.extend({_normalized_line(line) for line in page_boundary_lines})
+        page_number = record["page_number"]
+        if page_number is None:
+            continue
+        for line in record["layout"]:
+            if line["is_table"]:
+                continue
+            normalized = _normalized_line(line["text"])
+            if normalized and _is_margin_line(line):
+                pages_by_line[normalized].add(page_number)
 
-    counts = Counter(boundary_lines)
-    minimum_occurrences = max(2, math.ceil(len(page_records) / 2))
+    page_count = len({record["page_number"] for record in page_records})
     return {
         line
-        for line, count in counts.items()
-        if line and count >= minimum_occurrences
+        for line, pages in pages_by_line.items()
+        if len(pages) >= 2
+        and (len(pages) / page_count >= 0.6 or len(pages) == page_count)
     }
+
+
+def _body_font_size(records: Sequence[ParsedRecord]) -> float | None:
+    """Estimate body font size without margin furniture or table cells."""
+    sizes = [
+        line["font_size"]
+        for record in records
+        for line in record["layout"]
+        if not line["is_table"] and not _is_margin_line(line) and line["font_size"] > 0
+    ]
+    return median(sizes) if sizes else None
+
+
+def _layout_text(layout: Sequence[TextLineMetadata]) -> str:
+    """Rebuild page text in block order from retained PDF lines."""
+    blocks: dict[int, list[str]] = {}
+    for line in layout:
+        if line["is_table"]:
+            continue
+        blocks.setdefault(line["block_index"], []).append(line["text"])
+    return "\n\n".join("\n".join(lines) for lines in blocks.values())
 
 
 @log_stage_latency
@@ -61,23 +105,48 @@ def clean_records(
         raise ValueError("min_text_characters cannot be negative")
 
     repeated_lines = _repeated_boundary_lines(records)
+    body_font_size = _body_font_size(records)
     cleaned_records: list[ParsedRecord] = []
     for record in records:
-        cleaned_text = normalize_extracted_text(record["text"])
-        if repeated_lines:
-            cleaned_text = "\n".join(
+        layout = record["layout"]
+        if layout:
+            cleaned_layout = [
                 line
-                for line in cleaned_text.splitlines()
-                if _normalized_line(line) not in repeated_lines
-            ).strip()
+                for line in layout
+                if line["is_table"]
+                or not (
+                    _is_margin_line(line)
+                    and (
+                        _normalized_line(line["text"]) in repeated_lines
+                        or bool(_PAGE_NUMBER.fullmatch(line["text"].strip()))
+                        or (
+                            body_font_size is not None
+                            and line["font_size"] < body_font_size
+                        )
+                    )
+                )
+            ]
+            cleaned_text = normalize_extracted_text(_layout_text(cleaned_layout))
+        else:
+            cleaned_layout = []
+            cleaned_text = normalize_extracted_text(record["text"])
         cleaned_records.append(
             {
                 **record,
                 "text": cleaned_text,
+                "layout": cleaned_layout,
             }
         )
 
-    extracted_characters = sum(len(record["text"]) for record in cleaned_records)
+    extracted_characters = sum(
+        len(record["text"])
+        + sum(
+            len(line["text"])
+            for line in record["layout"]
+            if line["is_table"]
+        )
+        for record in cleaned_records
+    )
     flagged = extracted_characters < min_text_characters
     warning = None
     if flagged:
