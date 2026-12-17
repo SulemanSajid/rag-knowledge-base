@@ -31,17 +31,24 @@ before interpreting aggregate scores.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Vector-only baseline | 8 | 1.000 | 0.982 | 0.263 | 0.370 | 0.696 | 3,576 / 6,303 | $0.000 |
 | Vector-only, reduced context | 5 | 1.000 | 0.982 | 0.211 | 0.370 | 0.717 | 2,886 / 6,716 | $0.000 |
+| Hybrid vector + FTS with RRF | 8 | 1.000 | 0.982 | 0.737 | 0.717 | 0.978 | 4,293 / 6,954 | $0.000 |
 
 Both runs used the same full 12-document sample corpus and all 46 questions (38
 answerable, 8 unanswerable); neither had API errors. Reports:
 
 - Baseline: [`eval_20261217T142553Z.json`](../eval/results/eval_20261217T142553Z.json)
 - Reduced context: [`eval_20261217T143432Z.json`](../eval/results/eval_20261217T143432Z.json)
+- Hybrid RRF: [`eval_20261217T151106Z.json`](../eval/results/eval_20261217T151106Z.json)
 
 The top-5 experiment retained retrieval hit rate and MRR, but did not improve
 groundedness or p95 latency. Its better p50 latency and refusal accuracy are
 small-set results and may reflect model output variability. Keep the configured
 default at 8 until a repeated comparison demonstrates a reliable benefit.
+The hybrid run added 20-candidate vector and PostgreSQL FTS searches, fused by
+RRF. It retained perfect hit rate and MRR while increasing groundedness from
+0.263 to 0.737 and refusal accuracy from 0.696 to 0.978. It did not reduce
+total p50/p95 latency, so retrieval quality is the demonstrated improvement for
+this isolated change.
 An earlier run, [`eval_20261217T142120Z.json`](../eval/results/eval_20261217T142120Z.json),
 used an incomplete database with only one expected source document ready and is
 excluded from the comparison above.
@@ -66,8 +73,8 @@ no LLM judge was used, and answer semantics still require manual review.
 
 ## Next iteration
 
-Keep vector search and `RETRIEVAL_TOP_K=8` as the retrieval baseline. Improve
-generation behavior next: make citation requirements explicit for every
-answerable response, normalize paraphrased refusals consistently, and add
-regression cases for unsupported claims such as q046. Re-run the same question
-set after each isolated change.
+Keep hybrid retrieval and `RETRIEVAL_TOP_K=8` as the current baseline. Preserve
+the refusal normalization and prompt changes already covered by unit tests,
+then evaluate reranking from 20 to 30 candidates into the final top 5. Tune the
+cosine retrieval gate separately and record the next experiment in this table
+before changing chunk size or metadata filters.

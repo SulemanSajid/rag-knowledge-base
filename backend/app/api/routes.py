@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from app.config import settings
 from app.db.documents import DocumentRecord, DocumentRepository
 from app.db.queries import QueryRepository
-from app.generation.citation_check import validate_citations
+from app.generation.citation_check import normalize_refusal, validate_citations
 from app.generation.llm import (
     ChatMessage,
     ChatResult,
@@ -34,6 +34,8 @@ from app.ingestion.embedder import (
     embed_query,
 )
 from app.ingestion.parsers import parse_document
+from app.retrieval.fusion import reciprocal_rank_fusion
+from app.retrieval.keyword import search_chunks_keyword
 from app.retrieval.vector import RetrievedChunk, search_chunks
 
 logger = logging.getLogger("rag.documents")
@@ -309,6 +311,7 @@ def query_documents(
     retrieve_ms = 0.0
     llm_ms = 0.0
     passages: list[RetrievedChunk] = []
+    vector_passages: list[RetrievedChunk] = []
     answer: str | None = None
     refused = False
     citation_valid = True
@@ -327,11 +330,32 @@ def query_documents(
 
         stage_started_at = perf_counter()
         try:
-            passages = search_chunks(
+            candidate_top_k = (
+                request.top_k
+                if request.top_k is not None
+                else settings.retrieval_top_k
+            )
+            candidate_top_k = max(
+                candidate_top_k,
+                settings.retrieval_candidate_top_k,
+            )
+            vector_passages = search_chunks(
                 repository,
                 query_embedding,
                 embedding_provider.model,
-                (
+                candidate_top_k,
+            )
+            keyword_passages = search_chunks_keyword(
+                repository,
+                question,
+                embedding_provider.model,
+                candidate_top_k,
+            )
+            passages = reciprocal_rank_fusion(
+                vector_passages,
+                keyword_passages,
+                rrf_k=settings.retrieval_rrf_k,
+                top_k=(
                     request.top_k
                     if request.top_k is not None
                     else settings.retrieval_top_k
@@ -340,7 +364,9 @@ def query_documents(
         finally:
             retrieve_ms = _elapsed_ms(stage_started_at)
 
-        top_score = passages[0]["similarity"] if passages else None
+        top_score = (
+            vector_passages[0]["similarity"] if vector_passages else None
+        )
         if (
             top_score is None
             or top_score < settings.retrieval_min_similarity
@@ -359,7 +385,10 @@ def query_documents(
                 result.content,
                 passages,
             )
+            answer = normalize_refusal(answer)
             refused = answer == REFUSAL_ANSWER
+            if refused:
+                cited_numbers = []
             citation_valid = not invalid_citations and (
                 refused or bool(cited_numbers)
             )
@@ -374,7 +403,9 @@ def query_documents(
         )
 
     total_ms = _elapsed_ms(started_at)
-    top_score = passages[0]["similarity"] if passages else None
+    top_score = (
+        vector_passages[0]["similarity"] if vector_passages else None
+    )
     repository.log_query(
         question=question,
         answer=answer,

@@ -23,6 +23,20 @@ _VECTOR_SEARCH_QUERY = """
     LIMIT %s
 """
 
+_KEYWORD_SEARCH_QUERY = """
+    SELECT c.id, d.filename AS document, c.page_number AS page,
+           c.section_title AS section, c.content,
+           ts_rank_cd(c.tsv, plainto_tsquery('english', %s)) AS similarity
+    FROM chunks AS c
+    JOIN documents AS d ON d.id = c.document_id
+    WHERE d.status = 'ready'
+      AND c.embedding_model = %s
+      AND c.embedding IS NOT NULL
+      AND c.tsv @@ plainto_tsquery('english', %s)
+    ORDER BY similarity DESC, c.id
+    LIMIT %s
+"""
+
 
 class QueryRepository:
     """Run vector searches and persist query telemetry."""
@@ -47,6 +61,34 @@ class QueryRepository:
             rows = connection.execute(
                 _VECTOR_SEARCH_QUERY,
                 (vector, embedding_model, vector, top_k),
+            ).fetchall()
+        return [
+            {
+                "id": row["id"],
+                "document": row["document"],
+                "page": row["page"],
+                "section": row["section"],
+                "content": row["content"],
+                "similarity": float(row["similarity"]),
+            }
+            for row in rows
+        ]
+
+    def search_chunks_keyword(
+        self,
+        question: str,
+        embedding_model: str,
+        top_k: int,
+    ) -> list[RetrievedChunk]:
+        """Return nearest chunks from ready documents using PostgreSQL FTS."""
+        with psycopg.connect(
+            self._database_url,
+            connect_timeout=5,
+            row_factory=dict_row,
+        ) as connection:
+            rows = connection.execute(
+                _KEYWORD_SEARCH_QUERY,
+                (question, embedding_model, question, top_k),
             ).fetchall()
         return [
             {

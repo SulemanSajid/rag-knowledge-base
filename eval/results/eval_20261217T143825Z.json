@@ -1,0 +1,2776 @@
+{
+  "config_name": "vector-only-topk-5",
+  "created_at": "2026-12-17T14:38:25.749049+00:00",
+  "top_k": 5,
+  "metrics": {
+    "question_count": 46,
+    "answerable_count": 38,
+    "hit_rate_at_k": 1.0,
+    "mrr": 0.9824561403508772,
+    "groundedness": 0.21052631578947367,
+    "exact_answer_match_rate": 0.391304347826087,
+    "refusal_accuracy": 0.717391304347826,
+    "latency_ms": {
+      "embed_ms": {
+        "p50": 25.321,
+        "p95": 34.226
+      },
+      "retrieve_ms": {
+        "p50": 16.242,
+        "p95": 21.309
+      },
+      "llm_ms": {
+        "p50": 874.464,
+        "p95": 1942.731
+      },
+      "total_ms": {
+        "p50": 918.669,
+        "p95": 1980.639
+      }
+    },
+    "average_cost_usd": 0.0,
+    "error_count": 0
+  },
+  "results": [
+    {
+      "id": "q001",
+      "question": "How many days do customers have to return an item for a refund?",
+      "expected_answer": "30 days from delivery",
+      "answer": "According to the provided context passages, customers have 30 days to return an item for a full refund, provided the item is unused and in its original packaging.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "refund_and_returns_policy.pdf",
+      "retrieved": [
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "2. Refund timing and method",
+          "rank": 1
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 4
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.822078,
+      "timings": {
+        "embed_ms": 56.469,
+        "retrieve_ms": 17.828,
+        "llm_ms": 1789.22,
+        "total_ms": 1863.594
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q002",
+      "question": "How long does it take to receive a refund after the return is inspected?",
+      "expected_answer": "5 to 7 business days to the original payment method",
+      "answer": "According to the provided context passages, once the returned item is received and inspected, refunds are issued to the original payment method within 5 to 7 business days.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "refund_and_returns_policy.pdf",
+      "retrieved": [
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "2. Refund timing and method",
+          "rank": 1
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 4
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.8200898,
+      "timings": {
+        "embed_ms": 24.859,
+        "retrieve_ms": 14.442,
+        "llm_ms": 1574.493,
+        "total_ms": 1613.846
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q003",
+      "question": "How much is the return label fee for a non-defective item?",
+      "expected_answer": "$7.95",
+      "answer": "According to passage [1], the return label fee for a non-defective item is $7.95.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": "refund_and_returns_policy.pdf",
+      "retrieved": [
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 1
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "2. Refund timing and method",
+          "rank": 4
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do you price match?",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": true,
+      "citations": [
+        {
+          "number": 1,
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "snippet": "3. Return shipping Return shipping is free for defective or damaged items. For all other returns, customers pay a flat return label fee of $7.95, which is deducted from the refund."
+        }
+      ],
+      "top_score": 0.82095635,
+      "timings": {
+        "embed_ms": 23.904,
+        "retrieve_ms": 15.731,
+        "llm_ms": 1344.161,
+        "total_ms": 1384.069
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q004",
+      "question": "Can Final Sale items be refunded?",
+      "expected_answer": "No, Final Sale and clearance items cannot be refunded or exchanged",
+      "answer": "[1] According to Section 1. Return window, Items marked Final Sale and all clearance items cannot be refunded or exchanged.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "refund_and_returns_policy.pdf",
+      "retrieved": [
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 1
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "2. Refund timing and method",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": true,
+      "citations": [
+        {
+          "number": 1,
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "snippet": "Refund and Returns Policy 1. Return window Items may be returned within 30 days of delivery for a full refund, provided they are unused and in their original packaging. Opened tents may be returned only if they have not been pitched...."
+        }
+      ],
+      "top_score": 0.7273931,
+      "timings": {
+        "embed_ms": 25.078,
+        "retrieve_ms": 14.547,
+        "llm_ms": 1673.548,
+        "total_ms": 1713.307
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q005",
+      "question": "What return value needs Returns Desk manager approval?",
+      "expected_answer": "Returns over $500",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": true,
+      "refused": true,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": "refund_and_returns_policy.pdf",
+      "retrieved": [
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 1
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 3
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.6987401,
+      "timings": {
+        "embed_ms": 33.699,
+        "retrieve_ms": 22.008,
+        "llm_ms": 610.504,
+        "total_ms": 666.263
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q006",
+      "question": "How long is the exchange window?",
+      "expected_answer": "45 days from delivery",
+      "answer": "I could not find the answer to the question \"How long is the exchange window?\" in the provided documents.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "refund_and_returns_policy.pdf",
+      "retrieved": [
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 1
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 2
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 3
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do you price match?",
+          "rank": 4
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "2. Refund timing and method",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.6818093,
+      "timings": {
+        "embed_ms": 22.7,
+        "retrieve_ms": 13.9,
+        "llm_ms": 1142.484,
+        "total_ms": 1179.148
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q007",
+      "question": "How many days of paid annual leave do full-time employees get?",
+      "expected_answer": "22 days",
+      "answer": "[1] According to the employee handbook, full-time employees receive 22 days of paid annual leave per year, which increases to 25 days after 5 years of service.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": "employee_handbook.pdf",
+      "retrieved": [
+        {
+          "document": "employee_handbook.pdf",
+          "page": 1,
+          "section": "1. Leave; 2. Probation",
+          "rank": 1
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "3. Remote work",
+          "rank": 2
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "4. Travel and expenses; 5. Learning and development",
+          "rank": 3
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 4
+        },
+        {
+          "document": "email_hr_schedule.eml",
+          "page": null,
+          "section": "Office schedule and review dates",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": true,
+      "citations": [
+        {
+          "number": 1,
+          "document": "employee_handbook.pdf",
+          "page": 1,
+          "section": "1. Leave; 2. Probation",
+          "snippet": "Employee Handbook (Excerpt) 1. Leave Full-time employees receive 22 days of paid annual leave per year. After 5 years of service this increases to 25 days. Employees also receive 10 days of paid sick leave per year. Parental leave is 16..."
+        }
+      ],
+      "top_score": 0.83125925,
+      "timings": {
+        "embed_ms": 23.6,
+        "retrieve_ms": 14.217,
+        "llm_ms": 1942.731,
+        "total_ms": 1980.639
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q008",
+      "question": "How many annual leave days after 5 years of service?",
+      "expected_answer": "25 days",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": true,
+      "refused": true,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": "employee_handbook.pdf",
+      "retrieved": [
+        {
+          "document": "employee_handbook.pdf",
+          "page": 1,
+          "section": "1. Leave; 2. Probation",
+          "rank": 1
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 2
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "4. Travel and expenses; 5. Learning and development",
+          "rank": 3
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "1. Coverage periods (table)",
+          "rank": 4
+        },
+        {
+          "document": "email_hr_schedule.eml",
+          "page": null,
+          "section": "Office schedule and review dates",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.7451532,
+      "timings": {
+        "embed_ms": 24.036,
+        "retrieve_ms": 13.939,
+        "llm_ms": 647.554,
+        "total_ms": 685.591
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q009",
+      "question": "How long is parental leave?",
+      "expected_answer": "16 weeks fully paid",
+      "answer": "I could not find the answer to \"How long is parental leave?\" in the provided documents.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "employee_handbook.pdf",
+      "retrieved": [
+        {
+          "document": "employee_handbook.pdf",
+          "page": 1,
+          "section": "1. Leave; 2. Probation",
+          "rank": 1
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "3. Remote work",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 3
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 4
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "4. Travel and expenses; 5. Learning and development",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.78488207,
+      "timings": {
+        "embed_ms": 22.968,
+        "retrieve_ms": 14.987,
+        "llm_ms": 1024.949,
+        "total_ms": 1062.97
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q010",
+      "question": "How many days per week can employees work remotely?",
+      "expected_answer": "Up to 3 days with manager approval",
+      "answer": "According to the provided context passages, employees can work remotely up to 3 days per week with manager approval.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "employee_handbook.pdf",
+      "retrieved": [
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "3. Remote work",
+          "rank": 1
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 1,
+          "section": "1. Leave; 2. Probation",
+          "rank": 2
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "4. Travel and expenses; 5. Learning and development",
+          "rank": 3
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.87683654,
+      "timings": {
+        "embed_ms": 22.782,
+        "retrieve_ms": 13.763,
+        "llm_ms": 1173.39,
+        "total_ms": 1210.2
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q011",
+      "question": "What are the core working hours?",
+      "expected_answer": "10:00 to 15:00 local time",
+      "answer": "[1] According to Section 3. Remote work in the employee handbook, the core working hours are from 10:00 to 15:00 local time.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": "employee_handbook.pdf",
+      "retrieved": [
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "3. Remote work",
+          "rank": 1
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 1,
+          "section": "1. Leave; 2. Probation",
+          "rank": 2
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "4. Travel and expenses; 5. Learning and development",
+          "rank": 3
+        },
+        {
+          "document": "email_hr_schedule.eml",
+          "page": null,
+          "section": "Office schedule and review dates",
+          "rank": 4
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": true,
+      "citations": [
+        {
+          "number": 1,
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "3. Remote work",
+          "snippet": "3. Remote work Employees may work remotely up to 3 days per week with manager approval. Everyone must be available during core hours of 10:00 to 15:00 local time. Remote work from outside the employee's country of employment is not..."
+        }
+      ],
+      "top_score": 0.64571,
+      "timings": {
+        "embed_ms": 25.945,
+        "retrieve_ms": 16.242,
+        "llm_ms": 1695.107,
+        "total_ms": 1737.439
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q012",
+      "question": "What is the daily meal reimbursement limit when traveling?",
+      "expected_answer": "$50 per day",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": true,
+      "refused": true,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": "employee_handbook.pdf",
+      "retrieved": [
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "4. Travel and expenses; 5. Learning and development",
+          "rank": 1
+        },
+        {
+          "document": "shipping_and_delivery_policy.pdf",
+          "page": 1,
+          "section": "1. Domestic shipping options; 2. Processing time; 3. International shipping; 4. Restricted items",
+          "rank": 2
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 1,
+          "section": "1. Leave; 2. Probation",
+          "rank": 3
+        },
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 4
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "3. Remote work",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.77493465,
+      "timings": {
+        "embed_ms": 24.911,
+        "retrieve_ms": 14.463,
+        "llm_ms": 677.796,
+        "total_ms": 717.313
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q013",
+      "question": "When must expense reports be submitted?",
+      "expected_answer": "Within 30 days of the expense date",
+      "answer": "According to passage [1], expense reports must be submitted within 30 days of the expense date.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": "employee_handbook.pdf",
+      "retrieved": [
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "4. Travel and expenses; 5. Learning and development",
+          "rank": 1
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 2
+        },
+        {
+          "document": "email_hr_schedule.eml",
+          "page": null,
+          "section": "Office schedule and review dates",
+          "rank": 3
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": true,
+      "citations": [
+        {
+          "number": 1,
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "4. Travel and expenses; 5. Learning and development",
+          "snippet": "4. Travel and expenses While traveling for work, meals are reimbursed up to $50 per day. Expense reports must be submitted within 30 days of the expense date or they may be rejected. Flights costing more than $800 require approval from..."
+        }
+      ],
+      "top_score": 0.6914906,
+      "timings": {
+        "embed_ms": 23.986,
+        "retrieve_ms": 16.202,
+        "llm_ms": 1542.749,
+        "total_ms": 1583.203
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q014",
+      "question": "What is the annual learning budget per employee?",
+      "expected_answer": "$1,200 per calendar year",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": true,
+      "refused": true,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": "employee_handbook.pdf",
+      "retrieved": [
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "4. Travel and expenses; 5. Learning and development",
+          "rank": 1
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 1,
+          "section": "1. Leave; 2. Probation",
+          "rank": 2
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "3. Remote work",
+          "rank": 3
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 4
+        },
+        {
+          "document": "email_hr_schedule.eml",
+          "page": null,
+          "section": "Office schedule and review dates",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.6948914,
+      "timings": {
+        "embed_ms": 25.774,
+        "retrieve_ms": 17.221,
+        "llm_ms": 746.558,
+        "total_ms": 789.617
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q015",
+      "question": "How long is the warranty on tents?",
+      "expected_answer": "5 years",
+      "answer": "The warranty period for tents is 5 years.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": "product_warranty_guide.pdf",
+      "retrieved": [
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "1. Coverage periods (table)",
+          "rank": 1
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "1. Coverage periods; 2. What is not covered",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 3
+        },
+        {
+          "document": "product_catalog.csv",
+          "page": null,
+          "section": "Rows 1-8",
+          "rank": 4
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.80321455,
+      "timings": {
+        "embed_ms": 34.071,
+        "retrieve_ms": 17.482,
+        "llm_ms": 835.063,
+        "total_ms": 886.679
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q016",
+      "question": "How fast are warranty claims answered?",
+      "expected_answer": "Within 3 business days",
+      "answer": "According to the provided context passages, warranty claims are answered within 3 business days.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": "product_warranty_guide.pdf",
+      "retrieved": [
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 1
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 2
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Metrics for April",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 4
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do you price match?",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.7726577,
+      "timings": {
+        "embed_ms": 22.389,
+        "retrieve_ms": 14.442,
+        "llm_ms": 1352.566,
+        "total_ms": 1389.465
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q017",
+      "question": "What is the warranty period for headlamps?",
+      "expected_answer": "1 year",
+      "answer": "[1] According to the provided context passages, the warranty period for headlamps is 1 year.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": "product_warranty_guide.pdf",
+      "retrieved": [
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "1. Coverage periods (table)",
+          "rank": 1
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "1. Coverage periods; 2. What is not covered",
+          "rank": 2
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 3
+        },
+        {
+          "document": "product_catalog.csv",
+          "page": null,
+          "section": "Rows 1-8",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Summary",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [
+        {
+          "number": 1,
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "1. Coverage periods (table)",
+          "snippet": "The table below summarizes coverage by product category. Category: Tents | Warranty period: 5 years Category: Sleeping bags | Warranty period: 3 years Category: Stoves | Warranty period: 2 years Category: Headlamps | Warranty period: 1..."
+        }
+      ],
+      "top_score": 0.777877,
+      "timings": {
+        "embed_ms": 26.917,
+        "retrieve_ms": 14.979,
+        "llm_ms": 1226.522,
+        "total_ms": 1268.504
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q018",
+      "question": "What order value qualifies for free standard shipping?",
+      "expected_answer": "Orders over $75",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": true,
+      "refused": true,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": "shipping_and_delivery_policy.pdf",
+      "retrieved": [
+        {
+          "document": "shipping_and_delivery_policy.pdf",
+          "page": 1,
+          "section": "1. Domestic shipping options; 2. Processing time; 3. International shipping; 4. Restricted items",
+          "rank": 1
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 3
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Metrics for April",
+          "rank": 4
+        },
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.6852611,
+      "timings": {
+        "embed_ms": 26.79,
+        "retrieve_ms": 14.196,
+        "llm_ms": 779.27,
+        "total_ms": 820.413
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q019",
+      "question": "How much does express shipping cost?",
+      "expected_answer": "$18.00",
+      "answer": "According to the provided context passages, express shipping costs $18.00 and takes 2 to 3 business days.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": "shipping_and_delivery_policy.pdf",
+      "retrieved": [
+        {
+          "document": "shipping_and_delivery_policy.pdf",
+          "page": 1,
+          "section": "1. Domestic shipping options; 2. Processing time; 3. International shipping; 4. Restricted items",
+          "rank": 1
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 2
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Metrics for April",
+          "rank": 3
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "4. Travel and expenses; 5. Learning and development",
+          "rank": 4
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do you price match?",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.70898175,
+      "timings": {
+        "embed_ms": 34.226,
+        "retrieve_ms": 23.05,
+        "llm_ms": 1363.62,
+        "total_ms": 1421.016
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q020",
+      "question": "What is the cutoff time for overnight shipping?",
+      "expected_answer": "2:00 PM Eastern on a business day",
+      "answer": "I could not find the cutoff time for overnight shipping in the provided documents.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "shipping_and_delivery_policy.pdf",
+      "retrieved": [
+        {
+          "document": "shipping_and_delivery_policy.pdf",
+          "page": 1,
+          "section": "1. Domestic shipping options; 2. Processing time; 3. International shipping; 4. Restricted items",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Metrics for April",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 3
+        },
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.67970943,
+      "timings": {
+        "embed_ms": 25.534,
+        "retrieve_ms": 15.369,
+        "llm_ms": 930.378,
+        "total_ms": 971.364
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q021",
+      "question": "Which countries does the company ship to internationally?",
+      "expected_answer": "Canada and the United Kingdom only",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": true,
+      "refused": true,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": "shipping_and_delivery_policy.pdf",
+      "retrieved": [
+        {
+          "document": "shipping_and_delivery_policy.pdf",
+          "page": 1,
+          "section": "1. Domestic shipping options; 2. Processing time; 3. International shipping; 4. Restricted items",
+          "rank": 1
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "3. Remote work",
+          "rank": 2
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Metrics for April",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 4
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do you price match?",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.67474014,
+      "timings": {
+        "embed_ms": 25.938,
+        "retrieve_ms": 17.091,
+        "llm_ms": 772.442,
+        "total_ms": 815.545
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q022",
+      "question": "What is the minimum password length?",
+      "expected_answer": "14 characters",
+      "answer": "I could not find the minimum password length in the provided documents.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "it_security_policy.pdf",
+      "retrieved": [
+        {
+          "document": "it_security_policy.pdf",
+          "page": 1,
+          "section": "1. Accounts and passwords; 2. Devices; 3. Phishing",
+          "rank": 1
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 2
+        },
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 3
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do you price match?",
+          "rank": 4
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 1,
+          "section": "1. Leave; 2. Probation",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.68812233,
+      "timings": {
+        "embed_ms": 29.98,
+        "retrieve_ms": 19.095,
+        "llm_ms": 875.848,
+        "total_ms": 925.005
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q023",
+      "question": "How quickly must a lost device be reported?",
+      "expected_answer": "Within 2 hours of discovery",
+      "answer": "According to the provided documents, a lost device must be reported to security@trailheadgear.example within 2 hours of discovery.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": "it_security_policy.pdf",
+      "retrieved": [
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 1
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 2
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 1,
+          "section": "1. Accounts and passwords; 2. Devices; 3. Phishing",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "2. Refund timing and method",
+          "rank": 4
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.70387137,
+      "timings": {
+        "embed_ms": 26.161,
+        "retrieve_ms": 18.092,
+        "llm_ms": 1400.716,
+        "total_ms": 1445.039
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q024",
+      "question": "How long are system backups retained?",
+      "expected_answer": "35 days",
+      "answer": "I could not find the answer to how long system backups are retained in the provided documents.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "it_security_policy.pdf",
+      "retrieved": [
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 1
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 1,
+          "section": "1. Accounts and passwords; 2. Devices; 3. Phishing",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "2. Refund timing and method",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 4
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do you price match?",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.81927073,
+      "timings": {
+        "embed_ms": 22.143,
+        "retrieve_ms": 15.534,
+        "llm_ms": 1000.017,
+        "total_ms": 1037.765
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q025",
+      "question": "When is the Summit 2 tent launching?",
+      "expected_answer": "June 15, 2026",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": true,
+      "refused": true,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": "meeting_2026-03-04_product_planning.txt",
+      "retrieved": [
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Summary",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 2
+        },
+        {
+          "document": "email_waterproofing_results.eml",
+          "page": null,
+          "section": "Summit 2 waterproofing test results",
+          "rank": 3
+        },
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.844295,
+      "timings": {
+        "embed_ms": 25.318,
+        "retrieve_ms": 15.118,
+        "llm_ms": 635.333,
+        "total_ms": 675.897
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q026",
+      "question": "What is the planned price of the Summit 2 tent?",
+      "expected_answer": "$329",
+      "answer": "[1]",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "meeting_2026-03-04_product_planning.txt",
+      "retrieved": [
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Summary",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 2
+        },
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 3
+        },
+        {
+          "document": "product_catalog.csv",
+          "page": null,
+          "section": "Rows 1-8",
+          "rank": 4
+        },
+        {
+          "document": "email_waterproofing_results.eml",
+          "page": null,
+          "section": "Summit 2 waterproofing test results",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": true,
+      "citations": [
+        {
+          "number": 1,
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Summary",
+          "snippet": "Summary The team agreed to launch the Summit 2 tent on June 15, 2026 at a price of $329. The target weight is 1.9 kg. The Beam 3 headlamp (project code H3) is delayed to Q4 because the supplier lead time is 14 weeks and cannot be shortened."
+        }
+      ],
+      "top_score": 0.86254036,
+      "timings": {
+        "embed_ms": 24.171,
+        "retrieve_ms": 15.943,
+        "llm_ms": 414.865,
+        "total_ms": 455.104
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q027",
+      "question": "Why was the H3 headlamp delayed?",
+      "expected_answer": "The supplier lead time is 14 weeks",
+      "answer": "I could not find the reason for the H3 headlamp delay in the provided documents.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "meeting_2026-03-04_product_planning.txt",
+      "retrieved": [
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Summary",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 2
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 3
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 4
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.684596,
+      "timings": {
+        "embed_ms": 23.33,
+        "retrieve_ms": 16.369,
+        "llm_ms": 995.871,
+        "total_ms": 1035.66
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q028",
+      "question": "What was the average first response time in April?",
+      "expected_answer": "6.2 hours (target 4 hours)",
+      "answer": "I could not find the answer in the provided documents.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "meeting_2026-05-12_support_review.txt",
+      "retrieved": [
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Metrics for April",
+          "rank": 1
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 2
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.85849,
+      "timings": {
+        "embed_ms": 25.27,
+        "retrieve_ms": 18.308,
+        "llm_ms": 663.285,
+        "total_ms": 706.954
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q029",
+      "question": "What share of tickets were shipping delays?",
+      "expected_answer": "38%",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": true,
+      "refused": true,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": "meeting_2026-05-12_support_review.txt",
+      "retrieved": [
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Metrics for April",
+          "rank": 2
+        },
+        {
+          "document": "shipping_and_delivery_policy.pdf",
+          "page": 1,
+          "section": "1. Domestic shipping options; 2. Processing time; 3. International shipping; 4. Restricted items",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 4
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.6252303,
+      "timings": {
+        "embed_ms": 23.759,
+        "retrieve_ms": 15.287,
+        "llm_ms": 640.347,
+        "total_ms": 679.445
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q030",
+      "question": "What price per meter did Alpine Textiles quote for ripstop nylon?",
+      "expected_answer": "$4.20 per meter",
+      "answer": "[1]",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "email_supplier_quote.eml",
+      "retrieved": [
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 1
+        },
+        {
+          "document": "product_catalog.csv",
+          "page": null,
+          "section": "Rows 1-8",
+          "rank": 2
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Summary",
+          "rank": 3
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do you price match?",
+          "rank": 4
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": true,
+      "citations": [
+        {
+          "number": 1,
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "snippet": "Subject: Quote 7741 - Ripstop nylon for Summit 2 from: Jonas Weber <jonas@alpinetextiles.example> to: Daniel Ortiz <daniel.ortiz@trailheadgear.example> date: Mon, 20 Apr 2026 08:40:00 +0000 Dear Daniel, Please find our quote for 12,000..."
+        }
+      ],
+      "top_score": 0.8444203,
+      "timings": {
+        "embed_ms": 33.774,
+        "retrieve_ms": 19.342,
+        "llm_ms": 365.845,
+        "total_ms": 419.168
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q031",
+      "question": "When does the office close on summer Fridays?",
+      "expected_answer": "1:00 PM",
+      "answer": "[1] According to the email, the office closes at 1:00 PM on Fridays from June through August.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": "email_hr_schedule.eml",
+      "retrieved": [
+        {
+          "document": "email_hr_schedule.eml",
+          "page": null,
+          "section": "Office schedule and review dates",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 2
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 3
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 4
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "3. Remote work",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": true,
+      "citations": [
+        {
+          "number": 1,
+          "document": "email_hr_schedule.eml",
+          "page": null,
+          "section": "Office schedule and review dates",
+          "snippet": "Subject: Office schedule and review dates from: Linda Park <linda.park@trailheadgear.example> to: All Staff <all@trailheadgear.example> date: Fri, 15 May 2026 15:00:00 +0000 Hello everyone, A few reminders. The office will be closed..."
+        }
+      ],
+      "top_score": 0.714062,
+      "timings": {
+        "embed_ms": 24.171,
+        "retrieve_ms": 15.434,
+        "llm_ms": 1293.373,
+        "total_ms": 1333.125
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q032",
+      "question": "What hydrostatic head did Batch A achieve?",
+      "expected_answer": "3,000 mm",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": true,
+      "refused": true,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": "email_waterproofing_results.eml",
+      "retrieved": [
+        {
+          "document": "email_waterproofing_results.eml",
+          "page": null,
+          "section": "Summit 2 waterproofing test results",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 2
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Summary",
+          "rank": 3
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Product Planning Meeting - 2026-03-04",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.62252176,
+      "timings": {
+        "embed_ms": 25.321,
+        "retrieve_ms": 14.61,
+        "llm_ms": 624.255,
+        "total_ms": 664.289
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q033",
+      "question": "When is phone support available?",
+      "expected_answer": "Monday to Friday, 8:00 AM to 6:00 PM Eastern",
+      "answer": "Phone support is available Monday to Friday, 8:00 AM to 6:00 PM Eastern.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": "faq_customer_support.txt",
+      "retrieved": [
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "When is phone support available?",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 2
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 3
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Customer Support Review - 2026-05-12",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.88423264,
+      "timings": {
+        "embed_ms": 30.384,
+        "retrieve_ms": 17.788,
+        "llm_ms": 1109.57,
+        "total_ms": 1157.843
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q034",
+      "question": "How long do I have to change my shipping address?",
+      "expected_answer": "Within 2 hours of placing the order",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": true,
+      "refused": true,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": "faq_customer_support.txt",
+      "retrieved": [
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Can I change my shipping address?",
+          "rank": 1
+        },
+        {
+          "document": "shipping_and_delivery_policy.pdf",
+          "page": 1,
+          "section": "1. Domestic shipping options; 2. Processing time; 3. International shipping; 4. Restricted items",
+          "rank": 2
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do you price match?",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.86089516,
+      "timings": {
+        "embed_ms": 35.685,
+        "retrieve_ms": 21.309,
+        "llm_ms": 671.769,
+        "total_ms": 728.891
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q035",
+      "question": "Which product is SKU BPK-001?",
+      "expected_answer": "Trail 45L Backpack",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": true,
+      "refused": true,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": "product_catalog.csv",
+      "retrieved": [
+        {
+          "document": "product_catalog.csv",
+          "page": null,
+          "section": "Rows 1-8",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 2
+        },
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 3
+        },
+        {
+          "document": "email_waterproofing_results.eml",
+          "page": null,
+          "section": "Summit 2 waterproofing test results",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Product Planning Meeting - 2026-03-04",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.56248045,
+      "timings": {
+        "embed_ms": 26.673,
+        "retrieve_ms": 18.871,
+        "llm_ms": 768.342,
+        "total_ms": 814.021
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q036",
+      "question": "Which is lighter, the Ridge 2 or the Summit 2 tent, and by how much?",
+      "expected_answer": "Summit 2 is lighter by 0.5 kg (1.9 kg vs 2.4 kg)",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": true,
+      "refused": true,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": "product_catalog.csv",
+      "retrieved": [
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Summary",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 2
+        },
+        {
+          "document": "product_catalog.csv",
+          "page": null,
+          "section": "Rows 1-8",
+          "rank": 3
+        },
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 4
+        },
+        {
+          "document": "email_waterproofing_results.eml",
+          "page": null,
+          "section": "Summit 2 waterproofing test results",
+          "rank": 5
+        }
+      ],
+      "source_rank": 3,
+      "hit": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "citation_valid": true,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.68304425,
+      "timings": {
+        "embed_ms": 30.81,
+        "retrieve_ms": 19.444,
+        "llm_ms": 775.636,
+        "total_ms": 826.068
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q037",
+      "question": "I received an unopened tent 40 days ago. Can I get a refund or an exchange?",
+      "expected_answer": "No refund (30-day limit), but an exchange is possible within 45 days",
+      "answer": "Based on the provided context passages, it appears that you are outside the 30-day return window for a full refund, as stated in Section 1.1 of the refund and returns policy document.\n\nHowever, you are still within the 45-day window for an exchange, as stated in Section 4.1 of the same document.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "refund_and_returns_policy.pdf",
+      "retrieved": [
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 1
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "2. Refund timing and method",
+          "rank": 3
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 4
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.7553529,
+      "timings": {
+        "embed_ms": 26.749,
+        "retrieve_ms": 20.382,
+        "llm_ms": 4099.103,
+        "total_ms": 4146.429
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q038",
+      "question": "Which has the longer warranty, sleeping bags or stoves?",
+      "expected_answer": "Sleeping bags (3 years vs 2 years)",
+      "answer": "Based on the provided context passages, sleeping bags have a warranty period of 3 years, while stoves have a warranty period of 2 years. Therefore, stoves have the longer warranty.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "product_warranty_guide.pdf",
+      "retrieved": [
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "1. Coverage periods (table)",
+          "rank": 1
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "1. Coverage periods; 2. What is not covered",
+          "rank": 2
+        },
+        {
+          "document": "product_catalog.csv",
+          "page": null,
+          "section": "Rows 1-8",
+          "rank": 3
+        },
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 4
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 5
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.6943021,
+      "timings": {
+        "embed_ms": 25.208,
+        "retrieve_ms": 19.173,
+        "llm_ms": 2273.423,
+        "total_ms": 2317.929
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q039",
+      "question": "What is the company's stock ticker symbol?",
+      "expected_answer": "I could not find this in the provided documents.",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": null,
+      "retrieved": [
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Customer Support Review - 2026-05-12",
+          "rank": 2
+        },
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Summary",
+          "rank": 5
+        }
+      ],
+      "source_rank": null,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "citation_valid": true,
+      "grounded": null,
+      "citations": [],
+      "top_score": 0.54940313,
+      "timings": {
+        "embed_ms": 26.71,
+        "retrieve_ms": 17.373,
+        "llm_ms": 874.464,
+        "total_ms": 918.669
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q040",
+      "question": "How many employees does Trailhead Gear have?",
+      "expected_answer": "I could not find this in the provided documents.",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": null,
+      "retrieved": [
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 1
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "How do I track my order?",
+          "rank": 2
+        },
+        {
+          "document": "email_hr_schedule.eml",
+          "page": null,
+          "section": "Office schedule and review dates",
+          "rank": 3
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "How do I contact support?",
+          "rank": 4
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do gift cards expire?",
+          "rank": 5
+        }
+      ],
+      "source_rank": null,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "citation_valid": true,
+      "grounded": null,
+      "citations": [],
+      "top_score": 0.6341466,
+      "timings": {
+        "embed_ms": 30.492,
+        "retrieve_ms": 20.913,
+        "llm_ms": 786.72,
+        "total_ms": 838.249
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q041",
+      "question": "What is the dress code for the office?",
+      "expected_answer": "I could not find this in the provided documents.",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": null,
+      "retrieved": [
+        {
+          "document": "email_hr_schedule.eml",
+          "page": null,
+          "section": "Office schedule and review dates",
+          "rank": 1
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "4. Travel and expenses; 5. Learning and development",
+          "rank": 2
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 1,
+          "section": "1. Accounts and passwords; 2. Devices; 3. Phishing",
+          "rank": 3
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "3. Remote work",
+          "rank": 4
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 5
+        }
+      ],
+      "source_rank": null,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "citation_valid": true,
+      "grounded": null,
+      "citations": [],
+      "top_score": 0.5903418,
+      "timings": {
+        "embed_ms": 33.881,
+        "retrieve_ms": 19.775,
+        "llm_ms": 846.509,
+        "total_ms": 900.249
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q042",
+      "question": "Does Trailhead Gear offer a student discount?",
+      "expected_answer": "I could not find this in the provided documents.",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": null,
+      "retrieved": [
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do gift cards expire?",
+          "rank": 1
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 2
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "How do I track my order?",
+          "rank": 3
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "1. Coverage periods; 2. What is not covered",
+          "rank": 4
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "How do I contact support?",
+          "rank": 5
+        }
+      ],
+      "source_rank": null,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "citation_valid": true,
+      "grounded": null,
+      "citations": [],
+      "top_score": 0.62061054,
+      "timings": {
+        "embed_ms": 25.215,
+        "retrieve_ms": 17.302,
+        "llm_ms": 604.656,
+        "total_ms": 647.293
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q043",
+      "question": "What is the price of the Beam 3 headlamp?",
+      "expected_answer": "I could not find this in the provided documents.",
+      "answer": "I could not find the price of the Beam 3 headlamp in the provided documents.",
+      "answerable": false,
+      "refused": false,
+      "refusal_correct": false,
+      "exact_answer_match": false,
+      "expected_source": null,
+      "retrieved": [
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Summary",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-03-04_product_planning.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 2
+        },
+        {
+          "document": "product_catalog.csv",
+          "page": null,
+          "section": "Rows 1-8",
+          "rank": 3
+        },
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 4
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 5
+        }
+      ],
+      "source_rank": null,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "citation_valid": false,
+      "grounded": null,
+      "citations": [],
+      "top_score": 0.73535955,
+      "timings": {
+        "embed_ms": 25.76,
+        "retrieve_ms": 15.599,
+        "llm_ms": 1065.108,
+        "total_ms": 1106.53
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q044",
+      "question": "Who is the CEO of Trailhead Gear?",
+      "expected_answer": "I could not find this in the provided documents.",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": null,
+      "retrieved": [
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "How do I track my order?",
+          "rank": 1
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 2
+        },
+        {
+          "document": "email_hr_schedule.eml",
+          "page": null,
+          "section": "Office schedule and review dates",
+          "rank": 3
+        },
+        {
+          "document": "email_supplier_quote.eml",
+          "page": null,
+          "section": "Quote 7741 - Ripstop nylon for Summit 2",
+          "rank": 4
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do gift cards expire?",
+          "rank": 5
+        }
+      ],
+      "source_rank": null,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "citation_valid": true,
+      "grounded": null,
+      "citations": [],
+      "top_score": 0.5913253,
+      "timings": {
+        "embed_ms": 25.363,
+        "retrieve_ms": 19.227,
+        "llm_ms": 824.864,
+        "total_ms": 869.566
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q045",
+      "question": "What is the policy on pet insurance for employees?",
+      "expected_answer": "I could not find this in the provided documents.",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": null,
+      "retrieved": [
+        {
+          "document": "employee_handbook.pdf",
+          "page": 1,
+          "section": "1. Leave; 2. Probation",
+          "rank": 1
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 1,
+          "section": "1. Accounts and passwords; 2. Devices; 3. Phishing",
+          "rank": 2
+        },
+        {
+          "document": "employee_handbook.pdf",
+          "page": 2,
+          "section": "3. Remote work",
+          "rank": 3
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 4
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "1. Coverage periods; 2. What is not covered",
+          "rank": 5
+        }
+      ],
+      "source_rank": null,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "citation_valid": true,
+      "grounded": null,
+      "citations": [],
+      "top_score": 0.5869867,
+      "timings": {
+        "embed_ms": 23.474,
+        "retrieve_ms": 16.443,
+        "llm_ms": 637.741,
+        "total_ms": 677.742
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q046",
+      "question": "Which carrier delivers overnight shipments?",
+      "expected_answer": "I could not find this in the provided documents.",
+      "answer": "I could not find this in the provided documents.",
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "exact_answer_match": true,
+      "expected_source": null,
+      "retrieved": [
+        {
+          "document": "shipping_and_delivery_policy.pdf",
+          "page": 1,
+          "section": "1. Domestic shipping options; 2. Processing time; 3. International shipping; 4. Restricted items",
+          "rank": 1
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 2
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Decisions",
+          "rank": 3
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Metrics for April",
+          "rank": 4
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 5
+        }
+      ],
+      "source_rank": null,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "citation_valid": true,
+      "grounded": null,
+      "citations": [],
+      "top_score": 0.6066041,
+      "timings": {
+        "embed_ms": 22.518,
+        "retrieve_ms": 15.109,
+        "llm_ms": 573.843,
+        "total_ms": 611.553
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    }
+  ]
+}

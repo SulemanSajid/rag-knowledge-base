@@ -3,10 +3,33 @@
 import re
 from collections.abc import Sequence
 
+from app.generation.prompts import REFUSAL_ANSWER
 from app.logging import log_stage_latency
 from app.retrieval.vector import RetrievedChunk
 
 _CITATION_PATTERN = re.compile(r"\[(\d+)\]")
+_REFUSAL_VARIANT_PATTERN = re.compile(
+    r"(?:i\s+)?could not find\b.*\bin\s+(?:the\s+)?provided documents?\b"
+    r"[.!]?",
+    re.IGNORECASE,
+)
+_MISSING_FACT_PATTERN = re.compile(
+    r"^(?:the\s+)?[^.!?]{1,160}\b(?:is|are)\s+not\s+"
+    r"(?:explicitly\s+)?(?:stated|mentioned|specified|found|available)\s+"
+    r"in\s+(?:the\s+)?provided documents?\b[.!?]",
+    re.IGNORECASE,
+)
+
+
+@log_stage_latency
+def normalize_refusal(answer: str) -> str:
+    """Canonicalize a standalone, clear paraphrase of the required refusal."""
+    normalized = re.sub(r"\s+", " ", answer).strip()
+    if _REFUSAL_VARIANT_PATTERN.fullmatch(normalized) or _MISSING_FACT_PATTERN.match(
+        normalized
+    ):
+        return REFUSAL_ANSWER
+    return answer
 
 
 @log_stage_latency
