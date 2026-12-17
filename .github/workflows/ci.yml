@@ -25,3 +25,6 @@ jobs:
       - name: Run backend tests
         working-directory: backend
         run: python -m pytest -q
+      - name: Run evaluation unit regression checks
+        working-directory: backend
+        run: python -m pytest tests/test_eval.py -q

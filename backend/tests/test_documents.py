@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator, Sequence
 import os
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import cast
 from unittest.mock import Mock, patch
@@ -21,6 +22,7 @@ from app.api.routes import (
     get_document_repository,
     get_embedding_provider_factory,
 )
+from app.config import settings as application_settings
 from app.db.documents import DocumentRecord
 from app.ingestion.chunker import Chunk
 from app.ingestion.embedder import OpenAIEmbeddingClient
@@ -260,6 +262,31 @@ def test_delete_document_removes_record_and_chunks(
     assert response.status_code == 204
     assert document_id not in repository.documents
     assert document_id not in repository.chunks
+
+
+def test_oversized_upload_is_rejected(
+    api_dependencies: tuple[
+        TestClient, MemoryDocumentRepository, FakeEmbeddingProvider
+    ],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Uploads above the configured byte limit return HTTP 413."""
+    client, repository, provider = api_dependencies
+    monkeypatch.setattr(
+        "app.api.routes.settings",
+        replace(application_settings, max_upload_size_mb=1),
+    )
+
+    response = _upload(
+        client,
+        "oversized.txt",
+        b"over-limit content " * 70_000,
+    )
+
+    assert response.status_code == 413
+    assert "exceeds the 1 MB" in response.json()["detail"]
+    assert repository.documents == {}
+    assert provider.call_count == 0
 
 
 def test_embedding_retries_transient_openai_timeout(

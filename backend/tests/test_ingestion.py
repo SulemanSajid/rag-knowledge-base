@@ -180,6 +180,15 @@ def test_parse_document_rejects_unsupported_extensions(tmp_path: Path) -> None:
         parse_document(unsupported)
 
 
+def test_corrupt_pdf_is_reported_explicitly(tmp_path: Path) -> None:
+    """A malformed PDF fails parsing instead of producing empty chunks."""
+    corrupt = tmp_path / "corrupt.pdf"
+    corrupt.write_bytes(b"%PDF-1.7\nthis is not a valid PDF")
+
+    with pytest.raises(Exception):
+        parse_document(corrupt)
+
+
 def test_inspection_command_prints_ingestion_details(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
