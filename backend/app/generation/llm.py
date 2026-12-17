@@ -2,6 +2,7 @@
 
 import logging
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Literal, Protocol, TypedDict
 
 import httpx
@@ -18,6 +19,15 @@ from app.logging import log_stage_latency
 logger = logging.getLogger("rag.llm")
 
 
+@dataclass(frozen=True)
+class ChatResult:
+    """Ollama response content and token usage when provided by the API."""
+
+    content: str
+    prompt_tokens: int | None
+    completion_tokens: int | None
+
+
 class ChatMessage(TypedDict):
     """Chat message accepted by supported language model providers."""
 
@@ -32,6 +42,9 @@ class LLMProvider(Protocol):
 
     def chat(self, messages: Sequence[ChatMessage]) -> str:
         """Return the assistant response for the supplied chat messages."""
+
+    def chat_with_usage(self, messages: Sequence[ChatMessage]) -> ChatResult:
+        """Return the response and token usage reported by the provider."""
 
 
 def _is_retryable_chat_error(error: BaseException) -> bool:
@@ -72,7 +85,7 @@ class OllamaChatClient:
         stop=stop_after_attempt(5),
         reraise=True,
     )
-    def _request_chat(self, messages: Sequence[ChatMessage]) -> str:
+    def _request_chat(self, messages: Sequence[ChatMessage]) -> ChatResult:
         """Request one response and validate Ollama's JSON payload."""
         response = self._client.post(
             self._url,
@@ -89,16 +102,28 @@ class OllamaChatClient:
         content = message.get("content") if isinstance(message, dict) else None
         if not isinstance(content, str):
             raise ValueError("Ollama /api/chat response is missing message.content")
-        return content
+        prompt_tokens = payload.get("prompt_eval_count")
+        completion_tokens = payload.get("eval_count")
+        return ChatResult(
+            content=content,
+            prompt_tokens=prompt_tokens if isinstance(prompt_tokens, int) else None,
+            completion_tokens=(
+                completion_tokens if isinstance(completion_tokens, int) else None
+            ),
+        )
 
     @log_stage_latency
-    def chat(self, messages: Sequence[ChatMessage]) -> str:
-        """Generate a deterministic chat response with retries and latency logs."""
+    def chat_with_usage(self, messages: Sequence[ChatMessage]) -> ChatResult:
+        """Generate a response with reported token counts and stage logging."""
         logger.info(
             "LLM request prepared",
             extra={"model": self.model, "message_count": len(messages)},
         )
         return self._request_chat(messages)
+
+    def chat(self, messages: Sequence[ChatMessage]) -> str:
+        """Generate a deterministic chat response."""
+        return self.chat_with_usage(messages).content
 
     def close(self) -> None:
         """Close the underlying HTTP client."""
@@ -115,5 +140,5 @@ def create_llm_provider(settings: Settings) -> LLMProvider:
     return OllamaChatClient(
         base_url=settings.ollama_base_url,
         model=settings.llm_model,
-        timeout_seconds=settings.embedding_timeout_seconds,
+        timeout_seconds=settings.llm_timeout_seconds,
     )

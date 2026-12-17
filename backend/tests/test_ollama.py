@@ -134,7 +134,7 @@ def test_ollama_embedding_retries_transient_http_error(
     delays: list[float] = []
     monkeypatch.setattr("tenacity.nap.time.sleep", delays.append)
     monkeypatch.setattr(
-        "tenacity.wait.random.uniform", lambda _lower, upper: upper
+        "tenacity.wait.random.uniform", lambda *bounds: max(bounds)
     )
     attempts = 0
 
@@ -241,7 +241,14 @@ def test_ollama_chat_uses_configured_model_and_deterministic_options() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         captured["url"] = str(request.url)
         captured["json"] = json.loads(request.content)
-        return httpx.Response(200, json={"message": {"content": "Grounded reply"}})
+        return httpx.Response(
+            200,
+            json={
+                "message": {"content": "Grounded reply"},
+                "prompt_eval_count": 24,
+                "eval_count": 8,
+            },
+        )
 
     client = _client(httpx.MockTransport(handler))
     chat = OllamaChatClient(
@@ -253,9 +260,11 @@ def test_ollama_chat_uses_configured_model_and_deterministic_options() -> None:
         {"role": "user", "content": "Hello"},
     ]
 
-    result = chat.chat(messages)
+    result = chat.chat_with_usage(messages)
 
-    assert result == "Grounded reply"
+    assert result.content == "Grounded reply"
+    assert result.prompt_tokens == 24
+    assert result.completion_tokens == 8
     assert captured["url"] == "http://ollama.test/api/chat"
     assert captured["json"] == {
         "model": "llama3.2",
@@ -273,7 +282,7 @@ def test_ollama_chat_retries_transient_http_error(
     delays: list[float] = []
     monkeypatch.setattr("tenacity.nap.time.sleep", delays.append)
     monkeypatch.setattr(
-        "tenacity.wait.random.uniform", lambda _lower, upper: upper
+        "tenacity.wait.random.uniform", lambda *bounds: max(bounds)
     )
     attempts = 0
 
@@ -304,7 +313,7 @@ def test_ollama_chat_retries_exhaust_with_increasing_delays(
     delays: list[float] = []
     monkeypatch.setattr("tenacity.nap.time.sleep", delays.append)
     monkeypatch.setattr(
-        "tenacity.wait.random.uniform", lambda _lower, upper: upper
+        "tenacity.wait.random.uniform", lambda *bounds: max(bounds)
     )
     attempts = 0
 

@@ -15,9 +15,12 @@ class Settings:
     embedding_dimensions: int
     embedding_batch_size: int
     embedding_timeout_seconds: float
+    retrieval_top_k: int
+    retrieval_min_similarity: float
     ollama_base_url: str
     llm_provider: str
     llm_model: str
+    llm_timeout_seconds: float
     cors_origins: tuple[str, ...]
     max_upload_size_mb: int
 
@@ -32,6 +35,11 @@ def load_settings() -> Settings:
     embedding_dimensions = int(os.getenv("EMBEDDING_DIMENSIONS", "1536"))
     embedding_batch_size = int(os.getenv("EMBEDDING_BATCH_SIZE", "100"))
     embedding_timeout_seconds = float(os.getenv("EMBEDDING_TIMEOUT_SECONDS", "30"))
+    retrieval_top_k = int(os.getenv("RETRIEVAL_TOP_K", "8"))
+    retrieval_min_similarity = float(
+        os.getenv("RETRIEVAL_MIN_SIMILARITY", "0.3")
+    )
+    llm_timeout_seconds = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
     if max_upload_size_mb < 1:
         raise ValueError("MAX_UPLOAD_SIZE_MB must be positive")
     if not 1 <= embedding_dimensions <= 2000:
@@ -42,6 +50,12 @@ def load_settings() -> Settings:
         raise ValueError("EMBEDDING_BATCH_SIZE must be between 1 and 2048")
     if embedding_timeout_seconds <= 0:
         raise ValueError("EMBEDDING_TIMEOUT_SECONDS must be positive")
+    if not 1 <= retrieval_top_k <= 100:
+        raise ValueError("RETRIEVAL_TOP_K must be between 1 and 100")
+    if not -1 <= retrieval_min_similarity <= 1:
+        raise ValueError("RETRIEVAL_MIN_SIMILARITY must be between -1 and 1")
+    if llm_timeout_seconds <= 0:
+        raise ValueError("LLM_TIMEOUT_SECONDS must be positive")
     ollama_base_url = os.getenv(
         "OLLAMA_BASE_URL", "http://localhost:11434"
     ).strip().rstrip("/")
@@ -62,9 +76,12 @@ def load_settings() -> Settings:
         embedding_dimensions=embedding_dimensions,
         embedding_batch_size=embedding_batch_size,
         embedding_timeout_seconds=embedding_timeout_seconds,
+        retrieval_top_k=retrieval_top_k,
+        retrieval_min_similarity=retrieval_min_similarity,
         ollama_base_url=ollama_base_url,
-        llm_provider=os.getenv("LLM_PROVIDER", "openai"),
+        llm_provider=os.getenv("LLM_PROVIDER", "ollama"),
         llm_model=os.getenv("LLM_MODEL", "llama3.2").strip(),
+        llm_timeout_seconds=llm_timeout_seconds,
         cors_origins=tuple(
             origin.strip()
             for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")

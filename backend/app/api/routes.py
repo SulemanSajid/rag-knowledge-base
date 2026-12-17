@@ -6,22 +6,35 @@ import tempfile
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
+from time import perf_counter
 from typing import Literal
 from uuid import UUID
 
+import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.config import settings
 from app.db.documents import DocumentRecord, DocumentRepository
+from app.db.queries import QueryRepository
+from app.generation.citation_check import validate_citations
+from app.generation.llm import (
+    ChatMessage,
+    ChatResult,
+    LLMProvider,
+    create_llm_provider,
+)
+from app.generation.prompts import REFUSAL_ANSWER, build_query_messages
 from app.ingestion.chunker import Chunk, chunk_records
 from app.ingestion.cleaner import clean_records
 from app.ingestion.embedder import (
     EmbeddingProvider,
     create_embedding_provider,
     embed_documents,
+    embed_query,
 )
 from app.ingestion.parsers import parse_document
+from app.retrieval.vector import RetrievedChunk, search_chunks
 
 logger = logging.getLogger("rag.documents")
 router = APIRouter()
@@ -41,6 +54,43 @@ class DocumentResponse(BaseModel):
     chunk_count: int
 
 
+class QueryRequest(BaseModel):
+    """Question and optional result limit for a retrieval query."""
+
+    question: str = Field(min_length=1)
+    top_k: int | None = Field(default=None, ge=1, le=100)
+
+
+class QueryCitation(BaseModel):
+    """A numbered source passage cited in an answer."""
+
+    number: int
+    document: str
+    page: int | None
+    section: str | None
+    snippet: str
+
+
+class QueryTimings(BaseModel):
+    """Elapsed milliseconds for each query pipeline stage."""
+
+    embed_ms: float
+    retrieve_ms: float
+    llm_ms: float
+    total_ms: float
+
+
+class QueryResponse(BaseModel):
+    """Grounded answer, citation validation, and stage timings."""
+
+    answer: str
+    refused: bool
+    citations: list[QueryCitation]
+    citation_valid: bool
+    invalid_citations: list[int]
+    timings: QueryTimings
+
+
 class LowTextExtractionError(ValueError):
     """Raised when a document has insufficient extracted text to ingest."""
 
@@ -50,10 +100,21 @@ def get_document_repository() -> DocumentRepository:
     return DocumentRepository(settings.database_url)
 
 
+def get_query_repository() -> QueryRepository:
+    """Create the PostgreSQL repository for retrieval and query history."""
+    return QueryRepository(settings.database_url)
+
+
 @lru_cache(maxsize=1)
 def get_embedding_provider() -> EmbeddingProvider:
     """Return the configured, process-wide embedding provider."""
     return create_embedding_provider(settings)
+
+
+@lru_cache(maxsize=1)
+def get_llm_provider() -> LLMProvider:
+    """Return the configured, process-wide chat provider."""
+    return create_llm_provider(settings)
 
 
 def get_embedding_provider_factory() -> Callable[[], EmbeddingProvider]:
@@ -75,6 +136,34 @@ def _existing_document_response(
     """Use HTTP 200 when idempotency returns a previously stored document."""
     response.status_code = 200
     return document
+
+
+def _elapsed_ms(started_at: float) -> float:
+    """Return elapsed time in milliseconds."""
+    return round((perf_counter() - started_at) * 1000, 3)
+
+
+def _query_citations(
+    passages: list[RetrievedChunk],
+    cited_numbers: list[int],
+) -> list[QueryCitation]:
+    """Create response citations for valid, referenced passages."""
+    citations: list[QueryCitation] = []
+    for number in cited_numbers:
+        passage = passages[number - 1]
+        snippet = " ".join(passage["content"].split())
+        if len(snippet) > 240:
+            snippet = f"{snippet[:237].rsplit(' ', maxsplit=1)[0]}..."
+        citations.append(
+            QueryCitation(
+                number=number,
+                document=passage["document"],
+                page=passage["page"],
+                section=passage["section"],
+                snippet=snippet,
+            )
+        )
+    return citations
 
 
 @router.post(
@@ -197,6 +286,135 @@ def upload_document(
         file.file.close()
         if temporary_path is not None:
             temporary_path.unlink(missing_ok=True)
+
+
+@router.post(
+    "/query",
+    response_model=QueryResponse,
+    summary="Retrieve documents and answer a question",
+)
+def query_documents(
+    request: QueryRequest,
+    embedding_provider: EmbeddingProvider = Depends(get_embedding_provider),
+    llm_provider: LLMProvider = Depends(get_llm_provider),
+    repository: QueryRepository = Depends(get_query_repository),
+) -> QueryResponse:
+    """Retrieve relevant passages, answer with citations, and log the query."""
+    question = request.question.strip()
+    if not question:
+        raise HTTPException(status_code=422, detail="A question is required")
+
+    started_at = perf_counter()
+    embed_ms = 0.0
+    retrieve_ms = 0.0
+    llm_ms = 0.0
+    passages: list[RetrievedChunk] = []
+    answer: str | None = None
+    refused = False
+    citation_valid = True
+    invalid_citations: list[int] = []
+    citations: list[QueryCitation] = []
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    upstream_error: httpx.HTTPError | ValueError | None = None
+
+    try:
+        stage_started_at = perf_counter()
+        try:
+            query_embedding = embed_query(embedding_provider, question)
+        finally:
+            embed_ms = _elapsed_ms(stage_started_at)
+
+        stage_started_at = perf_counter()
+        try:
+            passages = search_chunks(
+                repository,
+                query_embedding,
+                embedding_provider.model,
+                (
+                    request.top_k
+                    if request.top_k is not None
+                    else settings.retrieval_top_k
+                ),
+            )
+        finally:
+            retrieve_ms = _elapsed_ms(stage_started_at)
+
+        top_score = passages[0]["similarity"] if passages else None
+        if (
+            top_score is None
+            or top_score < settings.retrieval_min_similarity
+        ):
+            answer = REFUSAL_ANSWER
+            refused = True
+        else:
+            messages: list[ChatMessage] = build_query_messages(question, passages)
+            stage_started_at = perf_counter()
+            try:
+                result: ChatResult = llm_provider.chat_with_usage(messages)
+            finally:
+                llm_ms = _elapsed_ms(stage_started_at)
+
+            answer, cited_numbers, invalid_citations = validate_citations(
+                result.content,
+                passages,
+            )
+            refused = answer == REFUSAL_ANSWER
+            citation_valid = not invalid_citations and (
+                refused or bool(cited_numbers)
+            )
+            citations = _query_citations(passages, cited_numbers)
+            prompt_tokens = result.prompt_tokens
+            completion_tokens = result.completion_tokens
+    except (httpx.HTTPError, ValueError) as exc:
+        upstream_error = exc
+        logger.exception(
+            "Query provider failed",
+            extra={"model": llm_provider.model},
+        )
+
+    total_ms = _elapsed_ms(started_at)
+    top_score = passages[0]["similarity"] if passages else None
+    repository.log_query(
+        question=question,
+        answer=answer,
+        refused=refused,
+        retrieved_chunk_ids=[passage["id"] for passage in passages],
+        top_score=top_score,
+        embed_ms=round(embed_ms),
+        retrieve_ms=round(retrieve_ms),
+        llm_ms=round(llm_ms),
+        total_ms=round(total_ms),
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        model=llm_provider.model,
+        error=(
+            f"{type(upstream_error).__name__}: {upstream_error}"
+            if upstream_error is not None
+            else None
+        ),
+    )
+    if upstream_error is not None:
+        raise HTTPException(
+            status_code=503,
+            detail="Ollama is temporarily unavailable. Please try again.",
+        ) from upstream_error
+
+    if answer is None:
+        raise RuntimeError("Query completed without an answer or provider error")
+    return QueryResponse(
+        answer=answer,
+        refused=refused,
+        citations=citations,
+        citation_valid=citation_valid,
+        invalid_citations=invalid_citations,
+        timings=QueryTimings(
+            embed_ms=embed_ms,
+            retrieve_ms=retrieve_ms,
+            llm_ms=llm_ms,
+            total_ms=total_ms,
+        ),
+    )
 
 
 @router.get(

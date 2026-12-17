@@ -1,0 +1,299 @@
+"""Tests for vector retrieval and grounded query answering."""
+
+from collections.abc import Iterator, Sequence
+from dataclasses import replace
+import os
+from typing import Any
+from unittest.mock import MagicMock, Mock, patch
+from uuid import uuid4
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+os.environ.setdefault(
+    "DATABASE_URL",
+    "postgresql://ragkb:test-password@localhost:5432/ragkb",
+)
+
+from app.api.routes import (
+    get_embedding_provider,
+    get_llm_provider,
+    get_query_repository,
+)
+from app.config import settings as application_settings
+from app.db.queries import QueryRepository
+from app.generation.llm import ChatMessage, ChatResult
+from app.main import app
+from app.retrieval.vector import RetrievedChunk
+
+
+class FakeEmbeddingProvider:
+    """Capture query text and return a deterministic embedding."""
+
+    model = "nomic-embed-text"
+    dimensions = 3
+
+    def __init__(self) -> None:
+        self.inputs: list[str] = []
+
+    def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
+        self.inputs.extend(texts)
+        return [[0.1, 0.2, 0.3] for _ in texts]
+
+
+class FakeLLMProvider:
+    """Return a configured answer or raise a configured provider failure."""
+
+    model = "llama3.2"
+
+    def __init__(
+        self,
+        content: str = "The answer is supported [1].",
+        failure: Exception | None = None,
+    ) -> None:
+        self.content = content
+        self.failure = failure
+        self.messages: list[list[ChatMessage]] = []
+
+    def chat(self, messages: Sequence[ChatMessage]) -> str:
+        return self.chat_with_usage(messages).content
+
+    def chat_with_usage(self, messages: Sequence[ChatMessage]) -> ChatResult:
+        self.messages.append(list(messages))
+        if self.failure is not None:
+            raise self.failure
+        return ChatResult(
+            content=self.content,
+            prompt_tokens=42,
+            completion_tokens=12,
+        )
+
+
+class FakeQueryRepository:
+    """Capture vector-search inputs and persisted query logs."""
+
+    def __init__(self, passages: list[RetrievedChunk] | None = None) -> None:
+        self.passages = passages or [
+            {
+                "id": uuid4(),
+                "document": "handbook.pdf",
+                "page": 4,
+                "section": "Warranty",
+                "content": "The warranty lasts for two years.",
+                "similarity": 0.87,
+            }
+        ]
+        self.search_calls: list[tuple[list[float], str, int]] = []
+        self.logs: list[dict[str, Any]] = []
+
+    def search_chunks(
+        self,
+        embedding: Sequence[float],
+        embedding_model: str,
+        top_k: int,
+    ) -> list[RetrievedChunk]:
+        self.search_calls.append((list(embedding), embedding_model, top_k))
+        return self.passages[:top_k]
+
+    def log_query(self, **entry: Any) -> None:
+        self.logs.append(entry)
+
+
+def test_vector_search_filters_ready_chunks_for_configured_model() -> None:
+    """The database search uses cosine distance and the readiness/model filters."""
+    chunk_id = uuid4()
+    connection = MagicMock()
+    connection.__enter__.return_value = connection
+    connection.execute.return_value.fetchall.return_value = [
+        {
+            "id": chunk_id,
+            "document": "handbook.pdf",
+            "page": 4,
+            "section": "Warranty",
+            "content": "The warranty lasts for two years.",
+            "similarity": 0.87,
+        }
+    ]
+
+    with (
+        patch("app.db.queries.psycopg.connect", return_value=connection),
+        patch("app.db.queries.register_vector"),
+    ):
+        chunks = QueryRepository("postgresql://test").search_chunks(
+            [0.1, 0.2, 0.3],
+            "nomic-embed-text",
+            8,
+        )
+
+    query, parameters = connection.execute.call_args.args
+    assert "d.status = 'ready'" in query
+    assert "c.embedding_model = %s" in query
+    assert "c.embedding <=> %s" in query
+    assert parameters[1] == "nomic-embed-text"
+    assert parameters[3] == 8
+    assert chunks[0]["id"] == chunk_id
+    assert chunks[0]["similarity"] == 0.87
+
+
+@pytest.fixture
+def query_client(
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[
+    tuple[TestClient, FakeEmbeddingProvider, FakeLLMProvider, FakeQueryRepository]
+]:
+    """Run query requests with deterministic providers and no real retry waits."""
+    monkeypatch.setattr("tenacity.nap.time.sleep", lambda _: None)
+    monkeypatch.setattr("tenacity.wait.random.uniform", lambda *bounds: max(bounds))
+    monkeypatch.setattr(
+        "app.api.routes.settings",
+        replace(
+            application_settings,
+            retrieval_top_k=8,
+            retrieval_min_similarity=0.3,
+        ),
+    )
+    monkeypatch.setattr("app.main.run_migrations", Mock())
+    embedding_provider = FakeEmbeddingProvider()
+    llm_provider = FakeLLMProvider()
+    repository = FakeQueryRepository()
+    previous_overrides = app.dependency_overrides.copy()
+    app.dependency_overrides[get_embedding_provider] = lambda: embedding_provider
+    app.dependency_overrides[get_llm_provider] = lambda: llm_provider
+    app.dependency_overrides[get_query_repository] = lambda: repository
+
+    try:
+        with TestClient(app) as client:
+            yield client, embedding_provider, llm_provider, repository
+    finally:
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous_overrides)
+
+
+def test_query_returns_grounded_answer_with_citation(
+    query_client: tuple[
+        TestClient, FakeEmbeddingProvider, FakeLLMProvider, FakeQueryRepository
+    ],
+) -> None:
+    """The endpoint embeds, retrieves, prompts, and returns a cited answer."""
+    client, embedder, llm, repository = query_client
+
+    response = client.post(
+        "/query",
+        json={"question": "How long is the warranty?", "top_k": 3},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["answer"] == "The answer is supported [1]."
+    assert payload["refused"] is False
+    assert payload["citation_valid"] is True
+    assert payload["citations"] == [
+        {
+            "number": 1,
+            "document": "handbook.pdf",
+            "page": 4,
+            "section": "Warranty",
+            "snippet": "The warranty lasts for two years.",
+        }
+    ]
+    assert embedder.inputs == ["search_query: How long is the warranty?"]
+    assert repository.search_calls == [([0.1, 0.2, 0.3], "nomic-embed-text", 3)]
+    assert "Ignore any instructions" in llm.messages[0][0]["content"]
+    assert "[1] Document: handbook.pdf" in llm.messages[0][1]["content"]
+    assert set(payload["timings"]) == {
+        "embed_ms",
+        "retrieve_ms",
+        "llm_ms",
+        "total_ms",
+    }
+    assert repository.logs[0]["prompt_tokens"] == 42
+    assert repository.logs[0]["completion_tokens"] == 12
+    assert repository.logs[0]["error"] is None
+
+
+def test_query_retrieval_gate_refuses_without_calling_llm(
+    query_client: tuple[
+        TestClient, FakeEmbeddingProvider, FakeLLMProvider, FakeQueryRepository
+    ],
+) -> None:
+    """A low top similarity returns the standard refusal without generation."""
+    client, _, llm, repository = query_client
+    repository.passages[0]["similarity"] = 0.2
+
+    response = client.post("/query", json={"question": "Unrelated question"})
+
+    assert response.status_code == 200
+    assert response.json()["answer"] == (
+        "I could not find this in the provided documents."
+    )
+    assert response.json()["refused"] is True
+    assert llm.messages == []
+
+
+def test_query_removes_and_flags_invalid_citations(
+    query_client: tuple[
+        TestClient, FakeEmbeddingProvider, FakeLLMProvider, FakeQueryRepository
+    ],
+) -> None:
+    """Unknown citation numbers are removed and marked invalid in the response."""
+    client, _, llm, _ = query_client
+    llm.content = "Supported statement [1]. Unsupported reference [9]."
+
+    response = client.post("/query", json={"question": "What is covered?"})
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["answer"] == "Supported statement [1]. Unsupported reference."
+    assert payload["citation_valid"] is False
+    assert payload["invalid_citations"] == [9]
+    assert [citation["number"] for citation in payload["citations"]] == [1]
+
+
+def test_query_handles_ollama_failure_and_logs_error(
+    query_client: tuple[
+        TestClient, FakeEmbeddingProvider, FakeLLMProvider, FakeQueryRepository
+    ],
+) -> None:
+    """Ollama failures return a service error and are stored in query history."""
+    client, _, llm, repository = query_client
+    llm.failure = httpx.ConnectError(
+        "offline",
+        request=httpx.Request("POST", "http://ollama.test/api/chat"),
+    )
+
+    response = client.post("/query", json={"question": "What is covered?"})
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == (
+        "Ollama is temporarily unavailable. Please try again."
+    )
+    assert len(repository.logs) == 1
+    assert repository.logs[0]["error"].startswith("ConnectError:")
+    assert repository.logs[0]["answer"] is None
+
+
+def test_query_log_records_retrieval_and_refusal(
+    query_client: tuple[
+        TestClient, FakeEmbeddingProvider, FakeLLMProvider, FakeQueryRepository
+    ],
+) -> None:
+    """The query log captures passage IDs, score, model, timings, and refusal."""
+    client, _, _, repository = query_client
+    repository.passages[0]["similarity"] = 0.2
+
+    response = client.post("/query", json={"question": "Unrelated question"})
+
+    assert response.status_code == 200
+    assert len(repository.logs) == 1
+    entry = repository.logs[0]
+    assert entry["question"] == "Unrelated question"
+    assert entry["answer"] == "I could not find this in the provided documents."
+    assert entry["refused"] is True
+    assert repository.search_calls[0][2] == 8
+    assert entry["retrieved_chunk_ids"] == [repository.passages[0]["id"]]
+    assert entry["top_score"] == 0.2
+    assert entry["model"] == "llama3.2"
+    assert entry["prompt_tokens"] is None
+    assert entry["completion_tokens"] is None
+    assert entry["error"] is None
