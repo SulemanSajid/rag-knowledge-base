@@ -67,6 +67,8 @@ sequenceDiagram
 ## Failure Handling
 
 - Database startup failures prevent migrations and return an unhealthy status.
+- Embedding model or dimension changes are migration-checked at startup; existing
+  mismatched vectors are cleared and require document re-ingestion.
 - Embedding and LLM calls have timeouts and retries for retryable errors.
 - Document failures mark the document `failed` with an error message.
 - Query provider failures are logged and returned as HTTP `502`.

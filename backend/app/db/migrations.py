@@ -6,6 +6,7 @@ from app.db.migration_0002_embedding_dimensions import (
     MIGRATION_VERSION as EMBEDDING_DIMENSIONS_MIGRATION_VERSION,
     apply_embedding_dimensions_migration,
     check_embedding_dimension,
+    embedding_configuration_needs_migration,
 )
 
 INITIAL_SCHEMA = (
@@ -120,6 +121,16 @@ def run_migrations(
                 cursor.execute(
                     "INSERT INTO schema_migrations (version) VALUES (%s)",
                     (EMBEDDING_DIMENSIONS_MIGRATION_VERSION,),
+                )
+            elif embedding_configuration_needs_migration(
+                cursor,
+                embedding_dimensions,
+                embedding_model,
+            ):
+                apply_embedding_dimensions_migration(
+                    cursor,
+                    embedding_dimensions,
+                    embedding_model,
                 )
 
             check_embedding_dimension(cursor, embedding_dimensions)

@@ -59,10 +59,20 @@ erDiagram
 
 ## Indexes
 
-- HNSW cosine index on chunk embeddings.
-- GIN index on generated full-text vectors.
-- Chunk document-index lookup and unique document content hashes.
+- HNSW cosine index on `chunks.embedding` for approximate cosine nearest-neighbor
+  search.
+- GIN index on `chunks.tsv` for PostgreSQL full-text matching and ranking.
+- `chunks.document_id` index for document/chunk listing and cascade deletion.
+- Unique `documents.content_hash` index for duplicate detection and idempotency.
 
-Changing embedding dimensions is migration-controlled. Re-ingesting every
-document is required when changing the embedding model or dimensions because
-existing vectors cannot be interpreted by a different model.
+## Migrations and Re-embedding
+
+Startup migrations create the initial schema and migrate the vector column to
+the configured `EMBEDDING_DIMENSIONS`. The startup check also detects an
+embedding-model mismatch, even when the vector size is unchanged.
+
+Changing embedding model or dimensions sets mismatched existing vectors to
+`NULL` and rebuilds the HNSW index. Those documents must then be re-ingested
+with the new provider before they participate in retrieval. Document status
+and chunk count may remain usable while old vectors are unavailable; vector
+search explicitly filters `c.embedding IS NOT NULL`.

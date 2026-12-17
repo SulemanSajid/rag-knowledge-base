@@ -13,7 +13,10 @@ os.environ.setdefault(
 )
 
 from app.config import load_settings
-from app.db.migration_0002_embedding_dimensions import check_embedding_dimension
+from app.db.migration_0002_embedding_dimensions import (
+    check_embedding_dimension,
+    embedding_configuration_needs_migration,
+)
 from app.generation.llm import (
     ChatMessage,
     OllamaChatClient,
@@ -44,15 +47,33 @@ class RecordingEmbeddingProvider:
 class MigrationCursor:
     """Provide a fixed PostgreSQL formatted type for migration validation."""
 
-    def __init__(self, column_type: str | None) -> None:
+    def __init__(
+        self,
+        column_type: str | None,
+        *,
+        mismatch_exists: bool = False,
+    ) -> None:
         self.column_type = column_type
+        self.mismatch_exists = mismatch_exists
         self.executed_query = ""
+        self.results: list[tuple[Any, ...] | None] = []
+        self._fetch_index = 0
 
-    def execute(self, query: str) -> None:
+    def execute(self, query: str, parameters: object = None) -> None:
         self.executed_query = query
+        if "format_type" in query:
+            self.results = [
+                (self.column_type,) if self.column_type is not None else None
+            ]
+        elif "SELECT EXISTS" in query:
+            self.results = [(self.mismatch_exists,)]
 
     def fetchone(self) -> tuple[str] | None:
-        return (self.column_type,) if self.column_type is not None else None
+        if not self.results:
+            return (self.column_type,) if self.column_type is not None else None
+        result = self.results[0]
+        self.results = []
+        return result
 
 
 def _client(handler: httpx.MockTransport) -> httpx.Client:
@@ -232,6 +253,32 @@ def test_migration_dimension_check_accepts_matching_column() -> None:
     check_embedding_dimension(cursor, 768)
 
     assert "chunks" in cursor.executed_query
+
+
+def test_migration_detects_dimension_change_after_schema_migration() -> None:
+    """A changed embedding dimension triggers reapplication at startup."""
+    cursor = MigrationCursor("vector(1536)")
+
+    needs_migration = embedding_configuration_needs_migration(
+        cursor,
+        768,
+        "nomic-embed-text",
+    )
+
+    assert needs_migration is True
+
+
+def test_migration_detects_embedding_model_change_with_same_dimension() -> None:
+    """A changed embedding model invalidates existing vectors even at equal size."""
+    cursor = MigrationCursor("vector(768)", mismatch_exists=True)
+
+    needs_migration = embedding_configuration_needs_migration(
+        cursor,
+        768,
+        "nomic-embed-text",
+    )
+
+    assert needs_migration is True
 
 
 def test_ollama_chat_uses_configured_model_and_deterministic_options() -> None:

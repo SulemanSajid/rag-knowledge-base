@@ -68,3 +68,41 @@ def check_embedding_dimension(cursor: Any, embedding_dimensions: int) -> None:
             f"EMBEDDING_DIMENSIONS={embedding_dimensions} requires "
             f"{expected_type}. Apply a migration for the configured dimension."
         )
+
+
+def embedding_configuration_needs_migration(
+    cursor: Any,
+    embedding_dimensions: int,
+    embedding_model: str,
+) -> bool:
+    """Return whether the vector column or stored model differs from config."""
+    cursor.execute(
+        """
+        SELECT format_type(attribute.atttypid, attribute.atttypmod)
+        FROM pg_attribute AS attribute
+        WHERE attribute.attrelid = 'chunks'::regclass
+          AND attribute.attname = 'embedding'
+          AND NOT attribute.attisdropped
+        """
+    )
+    row = cursor.fetchone()
+    actual_type = row[0] if row else None
+    if actual_type != f"vector({embedding_dimensions})":
+        return True
+
+    cursor.execute(
+        """
+        SELECT EXISTS (
+          SELECT 1
+          FROM chunks
+          WHERE embedding_model <> %s
+             OR (
+               embedding IS NOT NULL
+               AND vector_dims(embedding) <> %s
+             )
+        )
+        """,
+        (embedding_model, embedding_dimensions),
+    )
+    mismatch_row = cursor.fetchone()
+    return bool(mismatch_row and mismatch_row[0])
