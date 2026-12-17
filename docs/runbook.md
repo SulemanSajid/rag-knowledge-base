@@ -27,6 +27,10 @@ Check backend logs and the document error field. Restarting ingestion requires
 delete/re-upload or a purpose-built repair job; there is currently no background
 retry queue.
 
+To re-run a failed ingestion locally, delete the document with
+`DELETE /documents/{id}` and upload the original file again. If the document
+failed with a provider error, confirm provider availability before re-uploading.
+
 ### LLM unavailable
 
 The query endpoint returns HTTP `502` and records the provider error. Verify

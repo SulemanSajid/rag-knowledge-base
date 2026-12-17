@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4 - Production hardening and documentation
+
+- Added API-key authentication, CORS controls, rate limiting, and CI.
+- Added database migration checks for embedding model/dimension changes.
+- Added the metrics endpoint and expanded API examples.
+- Added grounded-answer validation and 46-question category coverage.
+- Added the documentation, runbook, security, limitations, and interview set.
+- Reranking and public deployment remain unfinished.
+
 ## v0.3 - Hybrid retrieval
 
 - Added PostgreSQL full-text search.

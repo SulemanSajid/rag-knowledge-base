@@ -105,8 +105,32 @@ Set `ENVIRONMENT=production` and a non-empty `API_KEY` to require
 - [Runbook](docs/runbook.md)
 - [Security](docs/security.md)
 - [Limitations](docs/limitations.md)
+- [Interview notes](docs/interview.md)
+- [Demo asset plan](docs/demo-assets.md)
+- [Definition-of-done status](docs/definition-of-done.md)
 
 ## Known Limitations
 
 The reranker and complete Next.js UI are not yet implemented. The evaluation
 uses a small fictional corpus, and scanned-PDF/OCR support is limited.
+
+## Non-goals
+
+- Fine-tuning
+- Multi-agent behavior
+- Enterprise multi-tenancy
+- Complex UI polish
+
+## Definition of Done Status
+
+- [ ] Public URL works and a sample dataset is preloaded
+- [x] Upload, query, citations, and refusal behavior work locally
+- [ ] Reranking implemented and compared with baseline
+- [x] 46-question reproducible evaluation set
+- [ ] Latency/cost improvement measured and implemented
+- [x] Retries, timeouts, and provider error handling
+- [x] Authentication and rate limiting
+- [x] Structured logs and health endpoint
+- [x] Tests passing locally and in CI
+- [x] Docker Compose setup
+- [ ] Demo video and deployed public URL
