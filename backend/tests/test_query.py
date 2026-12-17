@@ -147,6 +147,28 @@ def test_vector_search_filters_ready_chunks_for_configured_model() -> None:
     assert chunks[0]["similarity"] == 0.87
 
 
+def test_metrics_counts_documents_and_query_logs() -> None:
+    """The metrics repository combines document and query counters."""
+    connection = MagicMock()
+    connection.__enter__.return_value = connection
+    connection.execute.return_value.fetchall.return_value = []
+    connection.execute.return_value.fetchone.side_effect = [
+        {"total": 12, "ready": 11, "failed": 1},
+        {"total": 46, "refused": 8},
+    ]
+
+    with patch("app.db.queries.psycopg.connect", return_value=connection):
+        metrics = QueryRepository("postgresql://test").get_metrics()
+
+    assert metrics == {
+        "documents_total": 12,
+        "documents_ready": 11,
+        "documents_failed": 1,
+        "queries_total": 46,
+        "queries_refused": 8,
+    }
+
+
 def test_keyword_search_uses_postgres_full_text_search() -> None:
     """The database keyword search uses tsvector matching and ranking."""
     chunk_id = uuid4()
@@ -310,6 +332,37 @@ def test_query_returns_grounded_answer_with_citation(
         "retrieve_ms",
         "llm_ms",
         "total_ms",
+    }
+
+
+def test_metrics_endpoint_returns_operational_counters(
+    query_client: tuple[
+        TestClient, FakeEmbeddingProvider, FakeLLMProvider, FakeQueryRepository
+    ],
+) -> None:
+    """The metrics route exposes basic database-backed counters."""
+    client, _, _, repository = query_client
+
+    def get_metrics() -> dict[str, int]:
+        return {
+            "documents_total": 12,
+            "documents_ready": 11,
+            "documents_failed": 1,
+            "queries_total": 46,
+            "queries_refused": 8,
+        }
+
+    repository.get_metrics = get_metrics  # type: ignore[method-assign]
+
+    response = client.get("/metrics")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "documents_total": 12,
+        "documents_ready": 11,
+        "documents_failed": 1,
+        "queries_total": 46,
+        "queries_refused": 8,
     }
 
 

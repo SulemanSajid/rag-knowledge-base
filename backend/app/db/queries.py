@@ -102,6 +102,36 @@ class QueryRepository:
             for row in rows
         ]
 
+    def get_metrics(self) -> dict[str, int]:
+        """Return basic document and query counters for operational monitoring."""
+        with psycopg.connect(
+            self._database_url,
+            connect_timeout=5,
+            row_factory=dict_row,
+        ) as connection:
+            document_counts = connection.execute(
+                """
+                SELECT COUNT(*)::int AS total,
+                       COUNT(*) FILTER (WHERE status = 'ready')::int AS ready,
+                       COUNT(*) FILTER (WHERE status = 'failed')::int AS failed
+                FROM documents
+                """
+            ).fetchone()
+            query_counts = connection.execute(
+                """
+                SELECT COUNT(*)::int AS total,
+                       COUNT(*) FILTER (WHERE refused)::int AS refused
+                FROM query_logs
+                """
+            ).fetchone()
+        return {
+            "documents_total": document_counts["total"],
+            "documents_ready": document_counts["ready"],
+            "documents_failed": document_counts["failed"],
+            "queries_total": query_counts["total"],
+            "queries_refused": query_counts["refused"],
+        }
+
     def log_query(
         self,
         *,

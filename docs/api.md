@@ -58,6 +58,26 @@ Report API and database readiness. Database failure returns HTTP `503`.
 curl.exe http://localhost:8000/health
 ```
 
+## GET /metrics
+
+Return basic document and query counters.
+
+```powershell
+curl.exe http://localhost:8000/metrics
+```
+
+Example response:
+
+```json
+{
+  "documents_total": 12,
+  "documents_ready": 11,
+  "documents_failed": 1,
+  "queries_total": 46,
+  "queries_refused": 8
+}
+```
+
 ## Error Responses
 
 The API uses FastAPI JSON error bodies. Common statuses include `400` for invalid

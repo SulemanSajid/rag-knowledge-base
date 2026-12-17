@@ -56,12 +56,35 @@ class DocumentResponse(BaseModel):
     page_count: int | None
     chunk_count: int
 
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "id": "123e4567-e89b-12d3-a456-426614174000",
+                "filename": "policy.pdf",
+                "file_type": "pdf",
+                "status": "ready",
+                "error_message": None,
+                "page_count": 4,
+                "chunk_count": 12,
+            }
+        }
+    }
+
 
 class QueryRequest(BaseModel):
     """Question and optional result limit for a retrieval query."""
 
     question: str = Field(min_length=1)
     top_k: int | None = Field(default=None, ge=1, le=100)
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "question": "How long is the return period?",
+                "top_k": 8,
+            }
+        }
+    }
 
 
 class QueryCitation(BaseModel):
@@ -92,6 +115,42 @@ class QueryResponse(BaseModel):
     citation_valid: bool
     invalid_citations: list[int]
     timings: QueryTimings
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "answer": "The refund window is 30 days from delivery. [1]",
+                "refused": False,
+                "citations": [
+                    {
+                        "number": 1,
+                        "document": "policy.pdf",
+                        "page": 4,
+                        "section": "Returns",
+                        "snippet": "Refunds may be requested within 30 days...",
+                    }
+                ],
+                "citation_valid": True,
+                "invalid_citations": [],
+                "timings": {
+                    "embed_ms": 120,
+                    "retrieve_ms": 45,
+                    "llm_ms": 1400,
+                    "total_ms": 1900,
+                },
+            }
+        }
+    }
+
+
+class MetricsResponse(BaseModel):
+    """Basic document, query, and refusal counters."""
+
+    documents_total: int
+    documents_ready: int
+    documents_failed: int
+    queries_total: int
+    queries_refused: int
 
 
 class LowTextExtractionError(ValueError):
@@ -475,6 +534,19 @@ def list_documents(
 ) -> list[DocumentRecord]:
     """List document statuses with filenames and chunk counts."""
     return repository.list_documents()
+
+
+@router.get(
+    "/metrics",
+    dependencies=[Depends(require_api_key)],
+    response_model=MetricsResponse,
+    summary="Get basic operational counters",
+)
+def get_metrics(
+    repository: QueryRepository = Depends(get_query_repository),
+) -> MetricsResponse:
+    """Return document and query counters for monitoring."""
+    return MetricsResponse(**repository.get_metrics())
 
 
 @router.delete(
