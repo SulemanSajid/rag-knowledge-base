@@ -16,6 +16,19 @@ def test_load_questions_validates_the_committed_evaluation_set() -> None:
     assert len(questions) == 46
     assert sum(question["answerable"] for question in questions) == 38
     assert sum(not question["answerable"] for question in questions) == 8
+    categories = {
+        question_type: sum(
+            question["type"] == question_type
+            for question in questions
+        )
+        for question_type in ("factual", "multi", "keyword", "unanswerable")
+    }
+    assert categories == {
+        "factual": 24,
+        "multi": 7,
+        "keyword": 7,
+        "unanswerable": 8,
+    }
 
 
 def test_score_question_uses_rank_and_cited_evidence() -> None:
@@ -93,6 +106,7 @@ def test_score_question_marks_uncited_answer_as_not_grounded() -> None:
 def test_aggregate_metrics_reports_retrieval_refusal_and_latency() -> None:
     """Aggregate metrics use answerable and unanswerable denominators correctly."""
     answerable = {
+        "type": "factual",
         "answerable": True,
         "hit": True,
         "reciprocal_rank": 0.5,
@@ -104,6 +118,7 @@ def test_aggregate_metrics_reports_retrieval_refusal_and_latency() -> None:
         "error": None,
     }
     unanswerable = {
+        "type": "unanswerable",
         "answerable": False,
         "hit": False,
         "reciprocal_rank": 0.0,
@@ -123,4 +138,6 @@ def test_aggregate_metrics_reports_retrieval_refusal_and_latency() -> None:
     assert metrics["refusal_accuracy"] == 1.0
     assert metrics["latency_ms"]["total_ms"] == {"p50": 24.0, "p95": 52.0}
     assert metrics["average_cost_usd"] == 0
+    assert metrics["category_metrics"]["factual"]["count"] == 1
+    assert metrics["category_metrics"]["unanswerable"]["count"] == 1
 

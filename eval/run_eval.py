@@ -60,6 +60,16 @@ def load_questions(path: Path = DEFAULT_QUESTIONS) -> list[EvaluationQuestion]:
                 f"{path}:{line_number}: answerable questions need source_doc "
                 "and evidence_contains"
             )
+        if question.get("type") not in {
+            "factual",
+            "multi",
+            "keyword",
+            "unanswerable",
+        }:
+            raise ValueError(
+                f"{path}:{line_number}: invalid question type "
+                f"{question.get('type')!r}"
+            )
         questions.append(cast(EvaluationQuestion, question))
 
     if not 30 <= len(questions) <= 50:
@@ -132,6 +142,7 @@ def score_question(
     return {
         "id": question["id"],
         "question": question["question"],
+        "type": question["type"],
         "expected_answer": question["expected_answer"],
         "answer": answer,
         "answerable": question["answerable"],
@@ -193,6 +204,23 @@ def aggregate_metrics(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         if count
         else None
     )
+    category_metrics: dict[str, dict[str, float | int]] = {}
+    for question_type in ("factual", "multi", "keyword", "unanswerable"):
+        category_results = [
+            result for result in results if result.get("type") == question_type
+        ]
+        if category_results:
+            category_metrics[question_type] = {
+                "count": len(category_results),
+                "exact_answer_match": (
+                    sum(bool(result["exact_answer_match"]) for result in category_results)
+                    / len(category_results)
+                ),
+                "refusal_correct": (
+                    sum(bool(result["refusal_correct"]) for result in category_results)
+                    / len(category_results)
+                ),
+            }
     return {
         "question_count": count,
         "answerable_count": denominator,
@@ -231,6 +259,7 @@ def aggregate_metrics(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         },
         "average_cost_usd": average_cost,
         "error_count": sum(result["error"] is not None for result in results),
+        "category_metrics": category_metrics,
     }
 
 
@@ -323,6 +352,11 @@ def run_evaluation(arguments: argparse.Namespace) -> tuple[dict[str, Any], Path]
     with httpx.Client(
         base_url=arguments.base_url.rstrip("/"),
         timeout=arguments.timeout,
+        headers=(
+            {"X-API-Key": os.getenv("API_KEY", "")}
+            if os.getenv("API_KEY", "").strip()
+            else {}
+        ),
     ) as client, psycopg.connect(database_url, row_factory=dict_row) as connection:
         for question in questions:
             request_body: dict[str, Any] = {"question": question["question"]}
@@ -394,6 +428,11 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--config-name")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--no-persist", action="store_true")
+    parser.add_argument(
+        "--fail-under-groundedness",
+        type=float,
+        help="Exit non-zero when groundedness falls below this threshold.",
+    )
     return parser.parse_args(argv)
 
 
@@ -405,7 +444,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Evaluation failed: {exc}", file=sys.stderr)
         return 1
     print(json.dumps({"output": str(output_path), "metrics": report["metrics"]}, indent=2))
-    return 1 if report["metrics"]["error_count"] else 0
+    arguments = _parse_args(argv)
+    if report["metrics"]["error_count"]:
+        return 1
+    threshold = arguments.fail_under_groundedness
+    if threshold is not None:
+        groundedness = report["metrics"]["groundedness"]
+        if groundedness is None or groundedness < threshold:
+            print(
+                f"Groundedness {groundedness} is below threshold {threshold}",
+                file=sys.stderr,
+            )
+            return 1
+    return 0
 
 
 if __name__ == "__main__":

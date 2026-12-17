@@ -25,6 +25,11 @@ strict and is not a semantic judge. Ollama estimated cost is zero. Failed API
 requests are retained in the report and counted; check the per-question errors
 before interpreting aggregate scores.
 
+The runner also reports category metrics for factual, multi-chunk, keyword,
+and unanswerable questions. Set `API_KEY` in the environment to send
+`X-API-Key` in evaluation requests. Use `--fail-under-groundedness 0.70` to
+make an evaluation run fail below a configured groundedness threshold.
+
 ## Results
 
 | Run | k | Hit rate @k | MRR | Groundedness | Exact answer match | Refusal accuracy | p50 / p95 total ms | Avg cost |
