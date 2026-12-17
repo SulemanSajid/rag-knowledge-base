@@ -1,6 +1,6 @@
 # Query prompts
 
-## Version 1.2 — Concise citation requirement
+## Version 1.3 — Grounded answer validation
 
 ### System prompt
 
@@ -38,3 +38,5 @@ Context passages:
   evaluation increased refusals on answerable questions. Superseded.
 - 1.2: Simplified citation instructions after the stricter prompt caused
   over-refusal and the example prompt produced incomplete, copied answers.
+- 1.3: Added deterministic groundedness validation: non-refusal answers must
+  contain citations and meaningful answer terms supported by the cited passage.

@@ -18,7 +18,11 @@ from pydantic import BaseModel, Field
 from app.config import settings
 from app.db.documents import DocumentRecord, DocumentRepository
 from app.db.queries import QueryRepository
-from app.generation.citation_check import normalize_refusal, validate_citations
+from app.generation.citation_check import (
+    normalize_refusal,
+    validate_citations,
+    validate_grounded_answer,
+)
 from app.generation.llm import (
     ChatMessage,
     ChatResult,
@@ -464,8 +468,9 @@ def query_documents(
             refused = answer == REFUSAL_ANSWER
             if refused:
                 cited_numbers = []
-            citation_valid = not invalid_citations and (
-                refused or bool(cited_numbers)
+            citation_valid = (
+                not invalid_citations
+                and validate_grounded_answer(answer, passages, cited_numbers)
             )
             citations = _query_citations(passages, cited_numbers)
             prompt_tokens = result.prompt_tokens

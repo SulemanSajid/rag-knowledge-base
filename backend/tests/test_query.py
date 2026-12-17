@@ -25,6 +25,7 @@ from app.config import settings as application_settings
 from app.db.queries import QueryRepository
 from app.generation.llm import ChatMessage, ChatResult
 from app.main import app
+from app.generation.citation_check import validate_grounded_answer
 from app.retrieval.fusion import reciprocal_rank_fusion
 from app.retrieval.vector import RetrievedChunk
 
@@ -50,7 +51,7 @@ class FakeLLMProvider:
 
     def __init__(
         self,
-        content: str = "The answer is supported [1].",
+        content: str = "The warranty lasts for two years [1].",
         failure: Exception | None = None,
     ) -> None:
         self.content = content
@@ -257,6 +258,29 @@ def test_reciprocal_rank_fusion_merges_and_deduplicates_results() -> None:
     ]
 
 
+def test_grounded_answer_requires_citation_and_matching_evidence() -> None:
+    """A factual answer is grounded only when cited text supports it."""
+    passage: RetrievedChunk = {
+        "id": uuid4(),
+        "document": "handbook.pdf",
+        "page": 4,
+        "section": "Warranty",
+        "content": "The warranty lasts for two years.",
+        "similarity": 0.87,
+    }
+
+    assert validate_grounded_answer(
+        "The warranty lasts for two years [1].",
+        [passage],
+        [1],
+    )
+    assert not validate_grounded_answer(
+        "The warranty lasts for five years.",
+        [passage],
+        [],
+    )
+
+
 @pytest.fixture
 def query_client(
     monkeypatch: pytest.MonkeyPatch,
@@ -306,7 +330,7 @@ def test_query_returns_grounded_answer_with_citation(
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["answer"] == "The answer is supported [1]."
+    assert payload["answer"] == "The warranty lasts for two years [1]."
     assert payload["refused"] is False
     assert payload["citation_valid"] is True
     assert payload["citations"] == [
@@ -453,12 +477,12 @@ def test_query_normalizes_refusal_paraphrase(
     assert payload["citations"] == []
 
 
-def test_query_normalizes_explicit_missing_fact_with_extra_context(
+def test_query_does_not_normalize_missing_fact_with_extra_context(
     query_client: tuple[
         TestClient, FakeEmbeddingProvider, FakeLLMProvider, FakeQueryRepository
     ],
 ) -> None:
-    """A missing requested fact is canonicalized despite unrelated extra text."""
+    """Extra claims prevent a missing-fact sentence from becoming a refusal."""
     client, _, llm, _ = query_client
     llm.content = (
         "The carrier is not explicitly stated in the provided documents. "
@@ -469,8 +493,8 @@ def test_query_normalizes_explicit_missing_fact_with_extra_context(
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["answer"] == "I could not find this in the provided documents."
-    assert payload["refused"] is True
+    assert "The carrier is not explicitly stated" in payload["answer"]
+    assert payload["refused"] is False
     assert payload["citations"] == []
 
 
