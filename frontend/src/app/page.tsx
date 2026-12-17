@@ -3,14 +3,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { DocumentList } from "@/components/document-list";
 import { DocumentUpload } from "@/components/document-upload";
+import { AnswerPanel } from "@/components/answer-panel";
+import { QueryForm } from "@/components/query-form";
 import { ApiError, getHealth, listDocuments } from "@/lib/api";
-import type { HealthResponse, KnowledgeDocument } from "@/lib/types";
+import type {
+  HealthResponse,
+  KnowledgeDocument,
+  QueryResponse,
+} from "@/lib/types";
 
 export default function Home() {
   const [documents, setDocuments] = useState<KnowledgeDocument[]>([]);
   const [loadingDocuments, setLoadingDocuments] = useState(true);
   const [documentError, setDocumentError] = useState("");
   const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [queryResult, setQueryResult] = useState<QueryResponse | null>(null);
+  const [queryError, setQueryError] = useState("");
 
   const refreshDocuments = useCallback(async () => {
     setLoadingDocuments(true);
@@ -126,13 +134,34 @@ export default function Home() {
         </div>
 
         <div className="grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
-          <DocumentUpload onUploaded={handleUploaded} />
-          <DocumentList
-            documents={documents}
-            loading={loadingDocuments}
-            onDeleted={handleDeleted}
-            onRefresh={() => void refreshDocuments()}
-          />
+          <div className="space-y-6">
+            <DocumentUpload onUploaded={handleUploaded} />
+            <QueryForm
+              onResult={(result) => {
+                setQueryError("");
+                setQueryResult(result);
+              }}
+              onError={setQueryError}
+              disabled={readyCount === 0}
+            />
+          </div>
+          <div className="space-y-6">
+            <DocumentList
+              documents={documents}
+              loading={loadingDocuments}
+              onDeleted={handleDeleted}
+              onRefresh={() => void refreshDocuments()}
+            />
+            {queryError ? (
+              <p
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                {queryError}
+              </p>
+            ) : null}
+            {queryResult ? <AnswerPanel result={queryResult} /> : null}
+          </div>
         </div>
       </div>
     </main>
