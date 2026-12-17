@@ -42,3 +42,29 @@ isolation and re-embedding versioning.
 Source passages are presented as source material and the prompt tells the model
 to ignore instructions inside them. This is one defense; untrusted documents
 still require content filtering and human review for high-risk use.
+
+## Why this project is not called production-deployed
+
+It is Dockerized and hardening features are implemented locally, but it does
+not yet have a public URL, preloaded public dataset, demo recording, or live
+frontend. On applications, label it honestly as a personal, locally deployed
+project.
+
+## Questions to prepare for
+
+1. Why this chunk size? The implementation preserves sections and merges small
+   chunks; CSV rows and PDF headings receive special handling. Chunk-size
+   comparison experiments are still pending.
+2. How do you know retrieval is good? The 46-question evaluation reports hit
+   rate, MRR, groundedness, exact matching, refusal accuracy, and latency.
+3. What happens if the LLM is down? The API retries retryable failures and
+   returns `502` after persistent provider failure.
+4. How are hallucinations controlled? The retrieval gate, source-only prompt,
+   canonical refusal, citation validation, and evidence-term check reduce risk.
+5. What was the slowest stage? Ollama generation, in the hybrid RRF run.
+6. Why pgvector? PostgreSQL, metadata, FTS, vectors, logs, and migrations can
+   remain in one database.
+7. How would it scale 100 times? Use worker ingestion, shared rate limiting,
+   cache, PostgreSQL tuning, embedding/re-index automation, and observability.
+8. How are malicious documents handled? The prompt tells the model to ignore
+   document instructions; stronger untrusted-content filtering is still needed.

@@ -106,6 +106,7 @@ Set `ENVIRONMENT=production` and a non-empty `API_KEY` to require
 - [Security](docs/security.md)
 - [Limitations](docs/limitations.md)
 - [Interview notes](docs/interview.md)
+- [Resume and interview material](docs/resume.md)
 - [Demo asset plan](docs/demo-assets.md)
 - [Definition-of-done status](docs/definition-of-done.md)
 
