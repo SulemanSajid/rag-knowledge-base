@@ -4,6 +4,7 @@ import hashlib
 import logging
 import tempfile
 from collections.abc import Callable
+from secrets import compare_digest
 from functools import lru_cache
 from pathlib import Path
 from time import perf_counter
@@ -11,7 +12,7 @@ from typing import Literal
 from uuid import UUID
 
 import httpx
-from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
 
 from app.config import settings
@@ -107,6 +108,19 @@ def get_query_repository() -> QueryRepository:
     return QueryRepository(settings.database_url)
 
 
+def require_api_key(
+    api_key: str | None = Header(default=None, alias="X-API-Key"),
+) -> None:
+    """Require the configured API key when API authentication is enabled."""
+    if not settings.api_key:
+        return
+    if api_key is None or not compare_digest(api_key, settings.api_key):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or missing API key",
+        )
+
+
 @lru_cache(maxsize=1)
 def get_embedding_provider() -> EmbeddingProvider:
     """Return the configured, process-wide embedding provider."""
@@ -170,6 +184,7 @@ def _query_citations(
 
 @router.post(
     "/documents",
+    dependencies=[Depends(require_api_key)],
     response_model=DocumentResponse,
     status_code=201,
     summary="Upload and ingest a document",
@@ -292,6 +307,7 @@ def upload_document(
 
 @router.post(
     "/query",
+    dependencies=[Depends(require_api_key)],
     response_model=QueryResponse,
     summary="Retrieve documents and answer a question",
 )
@@ -450,6 +466,7 @@ def query_documents(
 
 @router.get(
     "/documents",
+    dependencies=[Depends(require_api_key)],
     response_model=list[DocumentResponse],
     summary="List ingested documents",
 )
@@ -462,6 +479,7 @@ def list_documents(
 
 @router.delete(
     "/documents/{document_id}",
+    dependencies=[Depends(require_api_key)],
     status_code=204,
     summary="Delete a document",
 )

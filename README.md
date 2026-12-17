@@ -5,8 +5,9 @@ with source citations and an explicit refusal when evidence is insufficient.
 
 ## Status
 
-Phase 1 ingestion supports PDF, DOCX, TXT, CSV, and EML uploads with PostgreSQL
-storage and OpenAI embeddings. Retrieval and the frontend are not implemented yet.
+The backend supports PDF, DOCX, TXT, CSV, and EML ingestion, PostgreSQL + pgvector
+storage, hybrid vector/full-text retrieval, grounded query answers, citations,
+and evaluation. The Next.js frontend remains a placeholder pending Phase 6.
 
 ## Quick Start
 
@@ -24,6 +25,10 @@ Set `OPENAI_API_KEY` only when `EMBEDDING_PROVIDER=openai`. For Ollama, set
 `EMBEDDING_PROVIDER=ollama`, configure `OLLAMA_BASE_URL`, and ensure the chosen
 model is available to Ollama. Embedding model, dimensions, batch size, timeout,
 and maximum upload size are configurable in `.env`.
+
+Set `ENVIRONMENT=production` and `API_KEY` to a strong secret to enforce
+`X-API-Key` authentication on document and query routes. `RATE_LIMIT_PER_MINUTE`
+limits high-cost POST requests, and `CORS_ORIGINS` restricts browser origins.
 Upload a file with:
 
 ```bash

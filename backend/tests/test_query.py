@@ -311,6 +311,31 @@ def test_query_returns_grounded_answer_with_citation(
         "llm_ms",
         "total_ms",
     }
+
+
+def test_query_requires_configured_api_key(
+    query_client: tuple[
+        TestClient, FakeEmbeddingProvider, FakeLLMProvider, FakeQueryRepository
+    ],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Protected query routes reject missing credentials when API_KEY is set."""
+    client, _, _, repository = query_client
+    monkeypatch.setattr(
+        "app.api.routes.settings",
+        replace(application_settings, api_key="test-api-key"),
+    )
+
+    missing = client.post("/query", json={"question": "Which carrier?"})
+    accepted = client.post(
+        "/query",
+        json={"question": "Which carrier?"},
+        headers={"X-API-Key": "test-api-key"},
+    )
+
+    assert missing.status_code == 401
+    assert missing.json()["detail"] == "Invalid or missing API key"
+    assert accepted.status_code == 200
     assert repository.logs[0]["prompt_tokens"] == 42
     assert repository.logs[0]["completion_tokens"] == 12
     assert repository.logs[0]["error"] is None
