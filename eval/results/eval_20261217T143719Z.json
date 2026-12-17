@@ -1,0 +1,188 @@
+{
+  "config_name": "vector-only-ollama",
+  "created_at": "2026-12-17T14:37:19.268629+00:00",
+  "top_k": 8,
+  "metrics": {
+    "question_count": 2,
+    "answerable_count": 2,
+    "hit_rate_at_k": 1.0,
+    "mrr": 1.0,
+    "groundedness": 0.0,
+    "exact_answer_match_rate": 0.0,
+    "refusal_accuracy": 1.0,
+    "latency_ms": {
+      "embed_ms": {
+        "p50": 38.995,
+        "p95": 123.812
+      },
+      "retrieve_ms": {
+        "p50": 18.078,
+        "p95": 96.314
+      },
+      "llm_ms": {
+        "p50": 2251.48,
+        "p95": 2990.173
+      },
+      "total_ms": {
+        "p50": 2308.721,
+        "p95": 3211.498
+      }
+    },
+    "average_cost_usd": 0.0,
+    "error_count": 0
+  },
+  "results": [
+    {
+      "id": "q001",
+      "question": "How many days do customers have to return an item for a refund?",
+      "expected_answer": "30 days from delivery",
+      "answer": "According to the provided context passages, customers have 30 days to return an item for a full refund, provided it is unused and in its original packaging.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "refund_and_returns_policy.pdf",
+      "retrieved": [
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "2. Refund timing and method",
+          "rank": 1
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 4
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 5
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 6
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do you price match?",
+          "rank": 7
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Action items",
+          "rank": 8
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.822078,
+      "timings": {
+        "embed_ms": 123.812,
+        "retrieve_ms": 96.314,
+        "llm_ms": 2990.173,
+        "total_ms": 3211.498
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "q002",
+      "question": "How long does it take to receive a refund after the return is inspected?",
+      "expected_answer": "5 to 7 business days to the original payment method",
+      "answer": "According to the provided context passages, once the returned item is received and inspected, refunds are issued to the original payment method within 5 to 7 business days.",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "exact_answer_match": false,
+      "expected_source": "refund_and_returns_policy.pdf",
+      "retrieved": [
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "2. Refund timing and method",
+          "rank": 1
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "1. Return window",
+          "rank": 2
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 2,
+          "section": "4. Exchanges; 5. High-value returns; 6. How to start a return",
+          "rank": 3
+        },
+        {
+          "document": "refund_and_returns_policy.pdf",
+          "page": 1,
+          "section": "3. Return shipping",
+          "rank": 4
+        },
+        {
+          "document": "it_security_policy.pdf",
+          "page": 2,
+          "section": "4. Data retention and backups; 5. Vendors and incidents",
+          "rank": 5
+        },
+        {
+          "document": "product_warranty_guide.pdf",
+          "page": 1,
+          "section": "3. Making a claim",
+          "rank": 6
+        },
+        {
+          "document": "meeting_2026-05-12_support_review.txt",
+          "page": null,
+          "section": "Metrics for April",
+          "rank": 7
+        },
+        {
+          "document": "faq_customer_support.txt",
+          "page": null,
+          "section": "Do you price match?",
+          "rank": 8
+        }
+      ],
+      "source_rank": 1,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_valid": false,
+      "grounded": false,
+      "citations": [],
+      "top_score": 0.8200898,
+      "timings": {
+        "embed_ms": 38.995,
+        "retrieve_ms": 18.078,
+        "llm_ms": 2251.48,
+        "total_ms": 2308.721
+      },
+      "estimated_cost_usd": 0.0,
+      "error": null
+    }
+  ]
+}

@@ -80,7 +80,7 @@ def load_settings() -> Settings:
         retrieval_min_similarity=retrieval_min_similarity,
         ollama_base_url=ollama_base_url,
         llm_provider=os.getenv("LLM_PROVIDER", "ollama"),
-        llm_model=os.getenv("LLM_MODEL", "llama3.2").strip(),
+        llm_model=os.getenv("LLM_MODEL", "llama3.2:3b").strip(),
         llm_timeout_seconds=llm_timeout_seconds,
         cors_origins=tuple(
             origin.strip()

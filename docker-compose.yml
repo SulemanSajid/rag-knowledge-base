@@ -28,7 +28,7 @@ services:
       EMBEDDING_TIMEOUT_SECONDS: ${EMBEDDING_TIMEOUT_SECONDS:-30}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
-      LLM_MODEL: ${LLM_MODEL:-llama3.2}
+      LLM_MODEL: ${LLM_MODEL:-llama3.2:3b}
       LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
       RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-8}
       RETRIEVAL_MIN_SIMILARITY: ${RETRIEVAL_MIN_SIMILARITY:-0.3}
@@ -44,6 +44,7 @@ services:
       - ./backend/tests:/app/tests
       - ./sample_data:/sample_data
       - ./eval:/eval:ro
+      - ./eval/results:/eval/results
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
