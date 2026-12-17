@@ -95,6 +95,7 @@ Set `ENVIRONMENT=production` and a non-empty `API_KEY` to require
 ## Documentation
 
 - [Architecture](docs/architecture.md)
+- [Frontend implementation guide](docs/frontend.md)
 - [API](docs/api.md)
 - [Data model](docs/data-model.md)
 - [Ingestion](docs/ingestion.md)
