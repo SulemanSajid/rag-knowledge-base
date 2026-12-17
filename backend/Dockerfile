@@ -13,8 +13,10 @@ COPY backend/scripts ./scripts
 COPY backend/tests ./tests
 COPY backend/pytest.ini .
 COPY sample_data /sample_data
+COPY eval /eval
 
-ENV SAMPLE_DATA_DIR=/sample_data
+ENV SAMPLE_DATA_DIR=/sample_data \
+    EVAL_DIR=/eval
 
 EXPOSE 8000
 

@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from typing import Any, TypedDict
 
+from docx import Document
 import pymupdf
 
 from app.logging import log_stage_latency
@@ -202,6 +203,40 @@ def parse_txt(path: str | Path) -> list[ParsedRecord]:
 
 
 @log_stage_latency
+def parse_docx(path: str | Path) -> list[ParsedRecord]:
+    """Extract DOCX paragraphs grouped by their nearest styled heading."""
+    source = Path(path)
+    document = Document(source)
+    records: list[ParsedRecord] = []
+    section: str | None = None
+    paragraphs: list[str] = []
+
+    def flush_section() -> None:
+        if paragraphs:
+            records.append(
+                _record(
+                    "\n\n".join(paragraphs),
+                    source.name,
+                    section=section,
+                )
+            )
+            paragraphs.clear()
+
+    for paragraph in document.paragraphs:
+        text = paragraph.text.strip()
+        if not text:
+            continue
+        style_name = paragraph.style.name if paragraph.style else ""
+        if style_name.casefold().startswith("heading"):
+            flush_section()
+            section = text
+        paragraphs.append(text)
+
+    flush_section()
+    return records or [_record("", source.name)]
+
+
+@log_stage_latency
 def parse_csv(path: str | Path) -> list[ParsedRecord]:
     """Convert CSV headers and rows into a readable text record."""
     source = Path(path)
@@ -260,6 +295,7 @@ def parse_document(path: str | Path) -> list[ParsedRecord]:
     source = Path(path)
     parsers = {
         ".pdf": parse_pdf,
+        ".docx": parse_docx,
         ".txt": parse_txt,
         ".csv": parse_csv,
         ".eml": parse_eml,

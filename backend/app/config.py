@@ -10,7 +10,14 @@ class Settings:
 
     database_url: str
     embedding_provider: str
+    embedding_model: str
+    embedding_api_key: str
+    embedding_dimensions: int
+    embedding_batch_size: int
+    embedding_timeout_seconds: float
+    ollama_base_url: str
     llm_provider: str
+    llm_model: str
     cors_origins: tuple[str, ...]
     max_upload_size_mb: int
 
@@ -22,11 +29,42 @@ def load_settings() -> Settings:
         raise ValueError("DATABASE_URL is required")
 
     max_upload_size_mb = int(os.getenv("MAX_UPLOAD_SIZE_MB", "50"))
+    embedding_dimensions = int(os.getenv("EMBEDDING_DIMENSIONS", "1536"))
+    embedding_batch_size = int(os.getenv("EMBEDDING_BATCH_SIZE", "100"))
+    embedding_timeout_seconds = float(os.getenv("EMBEDDING_TIMEOUT_SECONDS", "30"))
+    if max_upload_size_mb < 1:
+        raise ValueError("MAX_UPLOAD_SIZE_MB must be positive")
+    if not 1 <= embedding_dimensions <= 2000:
+        raise ValueError(
+            "EMBEDDING_DIMENSIONS must be between 1 and 2000 for the HNSW index"
+        )
+    if not 1 <= embedding_batch_size <= 2048:
+        raise ValueError("EMBEDDING_BATCH_SIZE must be between 1 and 2048")
+    if embedding_timeout_seconds <= 0:
+        raise ValueError("EMBEDDING_TIMEOUT_SECONDS must be positive")
+    ollama_base_url = os.getenv(
+        "OLLAMA_BASE_URL", "http://localhost:11434"
+    ).strip().rstrip("/")
+    if not ollama_base_url:
+        raise ValueError("OLLAMA_BASE_URL cannot be empty")
+
+    embedding_model = os.getenv(
+        "EMBEDDING_MODEL", "text-embedding-3-small"
+    ).strip()
+    if not embedding_model:
+        raise ValueError("EMBEDDING_MODEL cannot be empty")
 
     return Settings(
         database_url=database_url,
         embedding_provider=os.getenv("EMBEDDING_PROVIDER", "openai"),
+        embedding_model=embedding_model,
+        embedding_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
+        embedding_dimensions=embedding_dimensions,
+        embedding_batch_size=embedding_batch_size,
+        embedding_timeout_seconds=embedding_timeout_seconds,
+        ollama_base_url=ollama_base_url,
         llm_provider=os.getenv("LLM_PROVIDER", "openai"),
+        llm_model=os.getenv("LLM_MODEL", "llama3.2").strip(),
         cors_origins=tuple(
             origin.strip()
             for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")

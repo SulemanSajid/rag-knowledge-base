@@ -2,6 +2,12 @@
 
 import psycopg
 
+from app.db.migration_0002_embedding_dimensions import (
+    MIGRATION_VERSION as EMBEDDING_DIMENSIONS_MIGRATION_VERSION,
+    apply_embedding_dimensions_migration,
+    check_embedding_dimension,
+)
+
 INITIAL_SCHEMA = (
     "CREATE EXTENSION IF NOT EXISTS vector",
     """
@@ -73,7 +79,11 @@ INITIAL_SCHEMA = (
 MIGRATION_VERSION = "0001_initial_schema"
 
 
-def run_migrations(database_url: str) -> None:
+def run_migrations(
+    database_url: str,
+    embedding_dimensions: int = 1536,
+    embedding_model: str = "text-embedding-3-small",
+) -> None:
     """Apply unapplied database migrations inside a transaction."""
     with psycopg.connect(database_url, connect_timeout=5) as connection:
         with connection.cursor() as cursor:
@@ -89,13 +99,27 @@ def run_migrations(database_url: str) -> None:
                 "SELECT version FROM schema_migrations WHERE version = %s",
                 (MIGRATION_VERSION,),
             )
-            if cursor.fetchone() is not None:
-                return
-
-            for statement in INITIAL_SCHEMA:
-                cursor.execute(statement)
+            if cursor.fetchone() is None:
+                for statement in INITIAL_SCHEMA:
+                    cursor.execute(statement)
+                cursor.execute(
+                    "INSERT INTO schema_migrations (version) VALUES (%s)",
+                    (MIGRATION_VERSION,),
+                )
 
             cursor.execute(
-                "INSERT INTO schema_migrations (version) VALUES (%s)",
-                (MIGRATION_VERSION,),
+                "SELECT version FROM schema_migrations WHERE version = %s",
+                (EMBEDDING_DIMENSIONS_MIGRATION_VERSION,),
             )
+            if cursor.fetchone() is None:
+                apply_embedding_dimensions_migration(
+                    cursor,
+                    embedding_dimensions,
+                    embedding_model,
+                )
+                cursor.execute(
+                    "INSERT INTO schema_migrations (version) VALUES (%s)",
+                    (EMBEDDING_DIMENSIONS_MIGRATION_VERSION,),
+                )
+
+            check_embedding_dimension(cursor, embedding_dimensions)

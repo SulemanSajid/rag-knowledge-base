@@ -17,6 +17,7 @@ from app.ingestion.parsers import (
     ParsedRecord,
     TextLineMetadata,
     parse_csv,
+    parse_docx,
     parse_document,
     parse_eml,
     parse_pdf,
@@ -28,6 +29,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 SAMPLE_DATA = Path(
     os.environ.get("SAMPLE_DATA_DIR", str(REPOSITORY_ROOT / "sample_data"))
 )
+EVAL_DIR = Path(os.environ.get("EVAL_DIR", str(REPOSITORY_ROOT / "eval")))
 EXPECTED_RECORD_FIELDS = {
     "text",
     "page_number",
@@ -62,6 +64,7 @@ def _pdf_line(
     ("parser", "filename"),
     [
         (parse_pdf, "employee_handbook.pdf"),
+        (parse_docx, "docx_heading_fixture.docx"),
         (parse_txt, "faq_customer_support.txt"),
         (parse_csv, "product_catalog.csv"),
         (parse_eml, "email_supplier_quote.eml"),
@@ -85,6 +88,17 @@ def test_parse_document_selects_parser_from_extension() -> None:
 
     assert "12,000 meters" in records[0]["text"]
     assert records[0]["section"] == "Quote 7741 - Ripstop nylon for Summit 2"
+
+
+def test_docx_parser_uses_paragraph_heading_styles() -> None:
+    """DOCX records group paragraphs under their styled section headings."""
+    records = parse_docx(SAMPLE_DATA / "docx_heading_fixture.docx")
+
+    assert [record["section"] for record in records] == [
+        "Warranty coverage",
+        "Claim process",
+    ]
+    assert all(record["section"] in record["text"] for record in records)
 
 
 def test_csv_chunks_repeat_header_and_keep_each_ticket_row_whole() -> None:
@@ -159,7 +173,7 @@ def test_csv_final_short_chunk_merges_only_within_row_limit(
 
 def test_parse_document_rejects_unsupported_extensions(tmp_path: Path) -> None:
     """Unsupported file types fail explicitly."""
-    unsupported = tmp_path / "notice.docx"
+    unsupported = tmp_path / "notice.doc"
     unsupported.write_text("not parsed in this phase", encoding="utf-8")
 
     with pytest.raises(ValueError, match="Unsupported document type"):
@@ -621,7 +635,7 @@ def test_chunker_validates_options() -> None:
 
 def test_eval_evidence_phrases_are_present_in_source_chunks() -> None:
     """Every answerable evaluation evidence phrase survives source chunking."""
-    questions_path = REPOSITORY_ROOT / "eval" / "questions.jsonl"
+    questions_path = EVAL_DIR / "questions.jsonl"
     questions = [
         json.loads(line)
         for line in questions_path.read_text(encoding="utf-8").splitlines()

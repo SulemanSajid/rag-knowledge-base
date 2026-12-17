@@ -14,7 +14,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Inspect parsed text, cleanup results, and generated chunks."
     )
-    parser.add_argument("file", type=Path, help="PDF, TXT, CSV, or EML file to inspect")
+    parser.add_argument(
+        "file",
+        type=Path,
+        help="PDF, DOCX, TXT, CSV, or EML file to inspect",
+    )
     args = parser.parse_args(argv)
     if not args.file.is_file():
         parser.error(f"File does not exist: {args.file}")
