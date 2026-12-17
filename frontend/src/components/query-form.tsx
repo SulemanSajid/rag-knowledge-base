@@ -101,6 +101,9 @@ export function QueryForm({
         >
           {submitting ? "Searching..." : "Ask question"}
         </button>
+        <p className="sr-only" aria-live="polite">
+          {submitting ? "Searching the knowledge base" : ""}
+        </p>
       </form>
 
       <div className="mt-4">

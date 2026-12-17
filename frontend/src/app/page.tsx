@@ -72,7 +72,7 @@ export default function Home() {
   ).length;
 
   return (
-    <main className="min-h-full bg-slate-50">
+    <main id="main-content" className="min-h-full bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
           <div>
@@ -84,6 +84,8 @@ export default function Home() {
             </h1>
           </div>
           <div
+            role="status"
+            aria-live="polite"
             className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
               health?.status === "healthy"
                 ? "bg-emerald-50 text-emerald-700"

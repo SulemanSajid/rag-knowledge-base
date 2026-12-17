@@ -459,4 +459,4 @@ The frontend is complete when:
 - [ ] API credentials remain server-side
 - [ ] Component and Playwright tests pass
 - [ ] Desktop and mobile layouts are usable
-- [ ] The UI is documented with screenshots in the README
+- [ ] UI screenshots are added to the README

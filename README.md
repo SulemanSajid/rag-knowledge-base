@@ -63,6 +63,7 @@ retrieval hit rate or MRR. It increased p95 total latency. Full details are in
 ```powershell
 Copy-Item .env.example .env
 docker compose up --build -d
+start http://localhost:3000
 curl.exe http://localhost:8000/health
 curl.exe -F "file=@sample_data/refund_and_returns_policy.pdf" http://localhost:8000/documents
 curl.exe -X POST http://localhost:8000/query -H "Content-Type: application/json" -d '{"question":"How long is the return period?","top_k":8}'
@@ -113,7 +114,7 @@ Set `ENVIRONMENT=production` and a non-empty `API_KEY` to require
 
 ## Known Limitations
 
-The reranker and complete Next.js UI are not yet implemented. The evaluation
+The reranker is not yet implemented. The evaluation
 uses a small fictional corpus, and scanned-PDF/OCR support is limited.
 
 ## Non-goals

@@ -15,6 +15,8 @@ deployment and media work that is not available in the repository.
 - [x] Structured pipeline logs and `/health` are implemented.
 - [x] `pytest` passes locally.
 - [x] Docker Compose configuration is valid and contains backend/PostgreSQL.
+- [x] The Next.js frontend supports upload, document management, queries,
+  citations, refusals, Docker Compose, component tests, and Playwright.
 - [x] The documentation set, runbook, security notes, limitations, and ADRs are present.
 - [x] `.env` is ignored and no real API-key pattern was found in tracked source.
 
@@ -31,7 +33,6 @@ deployment and media work that is not available in the repository.
 - [ ] Public URL and preloaded live sample dataset.
 - [ ] Public deployment rollback and live-URL smoke verification.
 - [ ] Two to three minute demo recording and screenshots.
-- [ ] Complete Next.js frontend.
 - [ ] Live `/docs` URL in README.
 - [ ] Full reranker implementation and reranker experiment comparison.
 

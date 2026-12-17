@@ -1,13 +1,36 @@
 # Frontend
 
-The complete implementation specification is in
+The Next.js frontend is implemented with document management and grounded
+question answering. The implementation specification is in
 [docs/frontend.md](../docs/frontend.md).
 
-The frontend is not implemented yet. Follow that guide in stages:
+## Run locally
 
-1. Initialize Next.js with TypeScript and Tailwind
-2. Add the server-side API proxy
-3. Build document upload and management
-4. Build query, citation, refusal, and error states
-5. Add Docker Compose integration
-6. Add component and Playwright tests
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`. The application expects the backend proxy at
+`/api/backend`; copy `.env.example` to `.env.local` for direct local settings.
+
+## Run Docker Compose
+
+From the repository root:
+
+```powershell
+docker compose up --build -d
+```
+
+Open `http://localhost:3000`.
+
+## Test
+
+```powershell
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
