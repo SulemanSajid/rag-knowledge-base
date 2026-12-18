@@ -22,9 +22,19 @@ export class ApiError extends Error {
 async function request<T>(
   path: string,
   init: RequestInit = {},
+  timeoutMs = 30_000,
 ): Promise<T> {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 30_000);
+  const externalSignal = init.signal;
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+  const abortFromExternalSignal = () => controller.abort();
+  if (externalSignal?.aborted) {
+    controller.abort();
+  } else {
+    externalSignal?.addEventListener("abort", abortFromExternalSignal, {
+      once: true,
+    });
+  }
 
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -59,6 +69,7 @@ async function request<T>(
     throw new ApiError(0, "Unable to reach the knowledge base service");
   } finally {
     window.clearTimeout(timeout);
+    externalSignal?.removeEventListener("abort", abortFromExternalSignal);
   }
 }
 
@@ -81,14 +92,18 @@ export async function deleteDocument(documentId: string) {
   });
 }
 
-export async function queryKnowledge(requestBody: QueryRequest) {
+export async function queryKnowledge(
+  requestBody: QueryRequest,
+  signal?: AbortSignal,
+) {
   return request<QueryResponse>("/query", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(requestBody),
-  });
+    signal,
+  }, 120_000);
 }
 
 export async function getHealth() {

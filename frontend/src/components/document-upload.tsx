@@ -1,18 +1,30 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { uploadDocument } from "@/lib/api";
+import {
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+} from "react";
+import { ApiError, uploadDocument } from "@/lib/api";
 import type { KnowledgeDocument } from "@/lib/types";
 
 const ACCEPTED_EXTENSIONS = [".pdf", ".docx", ".txt", ".csv", ".eml"];
 
 interface DocumentUploadProps {
   onUploaded: (document: KnowledgeDocument) => void;
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
-export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
+export function DocumentUpload({
+  onUploaded,
+  onUploadingChange,
+}: DocumentUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -29,99 +41,166 @@ export function DocumentUpload({ onUploaded }: DocumentUploadProps) {
     return "";
   }
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+  function selectFile(file: File | undefined) {
     setError("");
     setSuccess("");
-    if (!event.target.files?.length) {
+    if (!file) {
+      setSelectedFile(null);
       return;
     }
-    const validationError = validateFile(event.target.files[0]);
+    const validationError = validateFile(file);
     if (validationError) {
+      setSelectedFile(null);
       setError(validationError);
-      event.target.value = "";
+      if (inputRef.current) {
+        inputRef.current.value = "";
+      }
+      return;
     }
+    setSelectedFile(file);
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    selectFile(event.target.files?.[0]);
+  }
+
+  function handleDrop(event: DragEvent<HTMLLabelElement>) {
     event.preventDefault();
+    setDragging(false);
+    selectFile(event.dataTransfer.files[0]);
+  }
+
+  async function handleSubmit(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
     setError("");
     setSuccess("");
 
-    const file = inputRef.current?.files?.[0];
-    if (!file) {
+    if (!selectedFile) {
       setError("Select a document to upload.");
       return;
     }
 
-    const validationError = validateFile(file);
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
     setUploading(true);
+    onUploadingChange?.(true);
     try {
-      const document = await uploadDocument(file);
+      const document = await uploadDocument(selectedFile);
       onUploaded(document);
       setSuccess(
         document.status === "ready"
           ? `${document.filename} was indexed successfully.`
           : `${document.filename} was received with status ${document.status}.`,
       );
+      setSelectedFile(null);
       if (inputRef.current) {
         inputRef.current.value = "";
       }
     } catch (uploadError) {
-      setError(
-        uploadError instanceof Error
-          ? uploadError.message
-          : "Unable to upload the document.",
-      );
+      if (uploadError instanceof ApiError) {
+        setError(
+          uploadError.status === 413
+            ? "This file is larger than the upload limit."
+            : uploadError.status === 415
+              ? "This file type isn't supported."
+              : uploadError.status === 422
+                ? "We couldn't extract enough text from this file."
+                : uploadError.status === 503
+                  ? "The document service is unavailable. Try again shortly."
+                  : "The document couldn't be processed. Please try again.",
+        );
+      } else {
+        setError("The document couldn't be uploaded. Check your connection.");
+      }
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
     }
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="mb-4">
-        <h2 className="text-lg font-semibold text-slate-950">Upload document</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          PDF, DOCX, TXT, CSV, or EML up to 50 MB
-        </p>
+    <section className="panel upload-panel" aria-labelledby="upload-heading">
+      <div className="upload-heading">
+        <h2 id="upload-heading" className="panel-title">
+          Add documents
+        </h2>
+        <p className="panel-description">Up to 50 MB per file</p>
       </div>
 
-      <form className="space-y-4" onSubmit={handleSubmit}>
-        <label className="block">
-          <span className="sr-only">Choose a document</span>
+      <form onSubmit={handleSubmit}>
+        <label
+          className="drop-zone"
+          data-dragging={dragging}
+          onDragEnter={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragOver={(event) => event.preventDefault()}
+          onDragLeave={(event) => {
+            event.preventDefault();
+            setDragging(false);
+          }}
+          onDrop={handleDrop}
+        >
           <input
             ref={inputRef}
             type="file"
             accept={ACCEPTED_EXTENSIONS.join(",")}
             onChange={handleChange}
             disabled={uploading}
-            className="block w-full cursor-pointer rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-900 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
+            aria-label="Choose a document to upload"
+            aria-describedby="upload-help"
           />
+          <span className="drop-title">
+            {selectedFile
+              ? "Document selected"
+              : "Drop PDF, DOCX, TXT, CSV or EML files here"}
+          </span>
+          <span id="upload-help" className="drop-help">
+            {selectedFile ? "Click to choose a different file" : "Or select a file"}
+          </span>
+          {selectedFile ? (
+            <span className="selected-file" title={selectedFile.name}>
+              {selectedFile.name}
+            </span>
+          ) : null}
         </label>
 
         {error ? (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </p>
+          <div role="alert" className="upload-error">
+            <p>{error}</p>
+            {selectedFile ? (
+              <button
+                type="button"
+                className="button retry-button"
+                disabled={uploading}
+                onClick={() => void handleSubmit()}
+              >
+                Retry upload
+              </button>
+            ) : null}
+          </div>
         ) : null}
         {success ? (
-          <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+          <p role="status" className="message message-success">
             {success}
           </p>
         ) : null}
 
-        <button
-          type="submit"
-          disabled={uploading}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {uploading ? "Uploading..." : "Upload and index"}
-        </button>
+        <div className="upload-actions">
+          <button
+            type="submit"
+            disabled={uploading}
+            className="button button-primary"
+          >
+            {uploading ? "Uploading…" : "Upload and index"}
+          </button>
+        </div>
+        {uploading ? (
+          <p className="upload-progress" role="status" aria-live="polite">
+            <span className="loading-indicator" aria-hidden="true" />
+            Uploading and processing{" "}
+            <span className="mono">{selectedFile?.name}</span>
+          </p>
+        ) : null}
       </form>
     </section>
   );

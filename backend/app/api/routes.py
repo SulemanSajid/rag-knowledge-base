@@ -19,9 +19,9 @@ from app.config import settings
 from app.db.documents import DocumentRecord, DocumentRepository
 from app.db.queries import QueryRepository
 from app.generation.citation_check import (
+    check_sentence_support,
     normalize_refusal,
     validate_citations,
-    validate_grounded_answer,
 )
 from app.generation.llm import (
     ChatMessage,
@@ -110,6 +110,16 @@ class QueryTimings(BaseModel):
     total_ms: float
 
 
+class QuerySentenceSupport(BaseModel):
+    """Support-check result for one citation-bearing answer sentence."""
+
+    sentence_index: int
+    sentence: str
+    citation_numbers: list[int]
+    supported: bool
+    missing_facts: list[str]
+
+
 class QueryResponse(BaseModel):
     """Grounded answer, citation validation, and stage timings."""
 
@@ -118,6 +128,7 @@ class QueryResponse(BaseModel):
     citations: list[QueryCitation]
     citation_valid: bool
     invalid_citations: list[int]
+    sentence_support: list[QuerySentenceSupport]
     timings: QueryTimings
 
     model_config = {
@@ -136,6 +147,15 @@ class QueryResponse(BaseModel):
                 ],
                 "citation_valid": True,
                 "invalid_citations": [],
+                "sentence_support": [
+                    {
+                        "sentence_index": 0,
+                        "sentence": "The refund window is 30 days from delivery. [1]",
+                        "citation_numbers": [1],
+                        "supported": True,
+                        "missing_facts": [],
+                    }
+                ],
                 "timings": {
                     "embed_ms": 120,
                     "retrieve_ms": 45,
@@ -395,6 +415,7 @@ def query_documents(
     refused = False
     citation_valid = True
     invalid_citations: list[int] = []
+    sentence_support: list[QuerySentenceSupport] = []
     citations: list[QueryCitation] = []
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
@@ -468,10 +489,13 @@ def query_documents(
             refused = answer == REFUSAL_ANSWER
             if refused:
                 cited_numbers = []
-            citation_valid = (
-                not invalid_citations
-                and validate_grounded_answer(answer, passages, cited_numbers)
+            citation_valid = not invalid_citations and (
+                bool(cited_numbers) or refused
             )
+            sentence_support = [
+                QuerySentenceSupport(**support)
+                for support in check_sentence_support(answer, passages)
+            ]
             citations = _query_citations(passages, cited_numbers)
             prompt_tokens = result.prompt_tokens
             completion_tokens = result.completion_tokens
@@ -504,6 +528,9 @@ def query_documents(
             if upstream_error is not None
             else None
         ),
+        unverified_sentence_count=sum(
+            not sentence.supported for sentence in sentence_support
+        ),
     )
     if upstream_error is not None:
         raise HTTPException(
@@ -519,6 +546,7 @@ def query_documents(
         citations=citations,
         citation_valid=citation_valid,
         invalid_citations=invalid_citations,
+        sentence_support=sentence_support,
         timings=QueryTimings(
             embed_ms=embed_ms,
             retrieve_ms=retrieve_ms,

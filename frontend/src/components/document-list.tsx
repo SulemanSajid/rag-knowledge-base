@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { deleteDocument } from "@/lib/api";
+import { ApiError, deleteDocument } from "@/lib/api";
 import type { KnowledgeDocument } from "@/lib/types";
 
 interface DocumentListProps {
@@ -11,10 +11,10 @@ interface DocumentListProps {
   onRefresh: () => void;
 }
 
-const STATUS_STYLES: Record<KnowledgeDocument["status"], string> = {
-  ready: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  processing: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  failed: "bg-red-50 text-red-700 ring-red-600/20",
+const STATUS_LABELS: Record<KnowledgeDocument["status"], string> = {
+  ready: "Ready",
+  processing: "Processing",
+  failed: "Failed",
 };
 
 export function DocumentList({
@@ -38,9 +38,9 @@ export function DocumentList({
       onDeleted(document.id);
     } catch (deleteError) {
       setError(
-        deleteError instanceof Error
-          ? deleteError.message
-          : "Unable to delete the document.",
+        deleteError instanceof ApiError && deleteError.status === 0
+          ? "Couldn't reach the document service. Try again."
+          : "Unable to delete the document. Please try again.",
       );
     } finally {
       setDeletingId("");
@@ -48,11 +48,13 @@ export function DocumentList({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+    <section className="panel" aria-labelledby="documents-heading">
+      <div className="panel-heading">
         <div>
-          <h2 className="text-lg font-semibold text-slate-950">Documents</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <h2 id="documents-heading" className="panel-title">
+            Documents
+          </h2>
+          <p className="panel-description">
             {documents.length} {documents.length === 1 ? "document" : "documents"}
           </p>
         </div>
@@ -60,73 +62,69 @@ export function DocumentList({
           type="button"
           onClick={onRefresh}
           disabled={loading}
-          className="min-h-10 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="button"
         >
           Refresh
         </button>
       </div>
 
       {error ? (
-        <p role="alert" className="mx-5 mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="message message-error document-list-error">
           {error}
         </p>
       ) : null}
 
       {loading ? (
-        <div className="space-y-3 p-5" aria-label="Loading documents">
-          {[1, 2, 3].map((item) => (
-            <div
-              key={item}
-              className="h-16 animate-pulse rounded-xl bg-slate-100"
-            />
-          ))}
-        </div>
+        <p className="empty-list" role="status" aria-live="polite">
+          Loading documents…
+        </p>
       ) : documents.length === 0 ? (
-        <div className="px-5 py-12 text-center">
-          <p className="font-medium text-slate-800">No documents uploaded</p>
-          <p className="mt-1 text-sm text-slate-500">
-            Upload a supported file to start building the knowledge base.
-          </p>
-        </div>
+        <p className="empty-list">
+          No documents yet. Upload a supported file to start building the library.
+        </p>
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul className="document-list">
           {documents.map((document) => (
-            <li
-              key={document.id}
-              className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900">
+            <li key={document.id} className="document-row">
+              <div className="document-copy">
+                <p className="filename" title={document.filename}>
                   {document.filename}
                 </p>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="document-meta">
                   {document.file_type.toUpperCase()}
                   {" · "}
-                  {document.chunk_count} chunks
-                  {document.page_count !== null
-                    ? ` · ${document.page_count} pages`
-                    : ""}
+                  <span className="mono">{document.chunk_count}</span> chunks
+                  {document.page_count !== null ? (
+                    <>
+                      {" · "}
+                      <span className="mono">{document.page_count}</span> pages
+                    </>
+                  ) : null}
                 </p>
                 {document.error_message ? (
-                  <p className="mt-2 text-sm text-red-700">
-                    {document.error_message}
-                  </p>
+                  <p className="document-error">{document.error_message}</p>
                 ) : null}
               </div>
 
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="document-controls">
                 <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${STATUS_STYLES[document.status]}`}
+                  className={`document-status document-status-${document.status}`}
+                  data-status={document.status}
                 >
-                  {document.status}
+                  <span
+                    className={`status-dot status-dot-${document.status}`}
+                    aria-hidden="true"
+                  />
+                  {STATUS_LABELS[document.status]}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleDelete(document)}
                   disabled={deletingId === document.id}
-                  className="min-h-9 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="button button-danger"
+                  aria-label={`Delete ${document.filename}`}
                 >
-                  {deletingId === document.id ? "Deleting..." : "Delete"}
+                  {deletingId === document.id ? "Deleting…" : "Delete"}
                 </button>
               </div>
             </li>

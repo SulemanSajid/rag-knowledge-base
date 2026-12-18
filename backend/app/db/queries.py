@@ -148,6 +148,7 @@ class QueryRepository:
         completion_tokens: int | None,
         model: str,
         error: str | None,
+        unverified_sentence_count: int,
     ) -> None:
         """Persist the query result, retrieval, latency, usage, and error."""
         with psycopg.connect(self._database_url, connect_timeout=5) as connection:
@@ -156,10 +157,12 @@ class QueryRepository:
                 INSERT INTO query_logs (
                   question, answer, refused, retrieved_chunk_ids, top_score,
                   embed_ms, retrieve_ms, llm_ms, total_ms, prompt_tokens,
-                  completion_tokens, est_cost_usd, model, error
+                  completion_tokens, est_cost_usd, model, error,
+                  unverified_sentence_count
                 )
                 VALUES (
-                  %s, %s, %s, %s::uuid[], %s, %s, %s, %s, %s, %s, %s, 0, %s, %s
+                  %s, %s, %s, %s::uuid[], %s, %s, %s, %s, %s, %s, %s, 0, %s, %s,
+                  %s
                 )
                 """,
                 (
@@ -176,5 +179,6 @@ class QueryRepository:
                     completion_tokens,
                     model,
                     error,
+                    unverified_sentence_count,
                 ),
             )

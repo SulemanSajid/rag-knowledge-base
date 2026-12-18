@@ -20,7 +20,18 @@ best cosine score is below the gate, the API returns the standard refusal
 without calling the LLM. Tune the threshold against the evaluation set before
 production use.
 
-The answer uses numbered passages and validates citations against the retrieved
-range. Query timings, passage IDs, similarity, token counts, model, and errors
-are persisted in `query_logs`; the estimated cost is zero for Ollama. Keyword
-search and reranking are intentionally not part of this baseline.
+The answer uses numbered passages and validates citation numbers against the
+retrieved range. Separately, each citation-bearing sentence is checked for
+capitalized names, numeric values, dates, and amounts; all extracted facts must
+appear in its cited passage after case-folding and whitespace normalization.
+The API returns sentence-level support results and missing facts. This
+deterministic check is an evidence-presence heuristic, not a complete semantic
+entailment check.
+
+Query timings, passage IDs, similarity, token counts, model, errors, and the
+count of unverified cited sentences are persisted in `query_logs`. The
+evaluation harness reports `groundedness_rate`, the share of citation-bearing
+sentences whose extracted facts are all present in the cited passages; this is
+distinct from the expected-source groundedness metric. The estimated cost is
+zero for Ollama. Keyword search and reranking are intentionally not part of
+this baseline.

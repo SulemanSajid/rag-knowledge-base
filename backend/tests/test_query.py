@@ -25,7 +25,10 @@ from app.config import settings as application_settings
 from app.db.queries import QueryRepository
 from app.generation.llm import ChatMessage, ChatResult
 from app.main import app
-from app.generation.citation_check import validate_grounded_answer
+from app.generation.citation_check import (
+    check_sentence_support,
+    validate_grounded_answer,
+)
 from app.retrieval.fusion import reciprocal_rank_fusion
 from app.retrieval.vector import RetrievedChunk
 
@@ -170,6 +173,34 @@ def test_metrics_counts_documents_and_query_logs() -> None:
     }
 
 
+def test_log_query_persists_unverified_sentence_count() -> None:
+    """Unverified sentence totals are written to each query log."""
+    connection = MagicMock()
+    connection.__enter__.return_value = connection
+
+    with patch("app.db.queries.psycopg.connect", return_value=connection):
+        QueryRepository("postgresql://test").log_query(
+            question="Who is the support contact?",
+            answer="Suleman is our support contact [1].",
+            refused=False,
+            retrieved_chunk_ids=[],
+            top_score=0.9,
+            embed_ms=1,
+            retrieve_ms=2,
+            llm_ms=3,
+            total_ms=6,
+            prompt_tokens=42,
+            completion_tokens=12,
+            model="llama3.2",
+            error=None,
+            unverified_sentence_count=1,
+        )
+
+    query, parameters = connection.execute.call_args.args
+    assert "unverified_sentence_count" in query
+    assert parameters[-1] == 1
+
+
 def test_keyword_search_uses_postgres_full_text_search() -> None:
     """The database keyword search uses tsvector matching and ranking."""
     chunk_id = uuid4()
@@ -281,6 +312,47 @@ def test_grounded_answer_requires_citation_and_matching_evidence() -> None:
     )
 
 
+def test_sentence_support_detects_name_swap_and_matches_normalized_facts() -> None:
+    """Names, numeric values, and dates must occur in the cited passage."""
+    passage: RetrievedChunk = {
+        "id": uuid4(),
+        "document": "staff.pdf",
+        "page": 1,
+        "section": "Contacts",
+        "content": "Nouman is our support contact. The allowance is $1,200 on May 5, 2025.",
+        "similarity": 0.9,
+    }
+
+    swapped_name = check_sentence_support(
+        "Suleman is our support contact [1].",
+        [passage],
+    )
+    normalized_values = check_sentence_support(
+        "The allowance is $1,200 on May 5, 2025 [1].",
+        [passage],
+    )
+    citation_after_period = check_sentence_support(
+        "Suleman is our support contact. [1]",
+        [passage],
+    )
+
+    assert swapped_name == [
+        {
+            "sentence_index": 0,
+            "sentence": "Suleman is our support contact [1].",
+            "citation_numbers": [1],
+            "supported": False,
+            "missing_facts": ["Suleman"],
+        }
+    ]
+    assert normalized_values[0]["supported"] is True
+    assert normalized_values[0]["missing_facts"] == []
+    assert citation_after_period[0]["sentence"] == (
+        "Suleman is our support contact. [1]"
+    )
+    assert citation_after_period[0]["missing_facts"] == ["Suleman"]
+
+
 @pytest.fixture
 def query_client(
     monkeypatch: pytest.MonkeyPatch,
@@ -333,6 +405,15 @@ def test_query_returns_grounded_answer_with_citation(
     assert payload["answer"] == "The warranty lasts for two years [1]."
     assert payload["refused"] is False
     assert payload["citation_valid"] is True
+    assert payload["sentence_support"] == [
+        {
+            "sentence_index": 0,
+            "sentence": "The warranty lasts for two years [1].",
+            "citation_numbers": [1],
+            "supported": True,
+            "missing_facts": [],
+        }
+    ]
     assert payload["citations"] == [
         {
             "number": 1,
@@ -357,6 +438,37 @@ def test_query_returns_grounded_answer_with_citation(
         "llm_ms",
         "total_ms",
     }
+
+
+def test_query_returns_and_logs_unverified_name_swap(
+    query_client: tuple[
+        TestClient, FakeEmbeddingProvider, FakeLLMProvider, FakeQueryRepository
+    ],
+) -> None:
+    """Citation number validity does not mask a cited person-name mismatch."""
+    client, _, llm, repository = query_client
+    llm.content = "Suleman is our support contact. [1]"
+    repository.passages[0]["content"] = "Nouman is our support contact."
+
+    response = client.post(
+        "/query",
+        json={"question": "Who is our support contact?"},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["citation_valid"] is True
+    assert payload["sentence_support"] == [
+        {
+            "sentence_index": 0,
+            "sentence": "Suleman is our support contact. [1]",
+            "citation_numbers": [1],
+            "supported": False,
+            "missing_facts": ["Suleman"],
+        }
+    ]
+    assert repository.logs[0]["unverified_sentence_count"] == 1
+
 
 
 def test_metrics_endpoint_returns_operational_counters(

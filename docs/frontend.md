@@ -314,14 +314,18 @@ The UI must never expose raw provider secrets or full stack traces.
 
 ### `/`
 
-A compact dashboard containing:
+A compact workspace with a responsive library column and question area:
 
-- System health
-- Document count and ready/failed counts
-- Upload area
-- Recent documents
-- Question form
-- Latest answer
+- A 300px desktop library with drag-and-drop upload and a compact document list
+- A question form and latest grounded answer in the main column
+- A mobile library drawer with keyboard dismissal and focus management
+- A bottom status bar showing backend, database, and embedding availability
+
+The interface uses light and dark design tokens, IBM Plex Sans for UI text, and
+IBM Plex Mono for counts and timings. Keep status text visible alongside status
+indicators, filenames truncated with their full value available as a tooltip,
+and focus rings visible. The page continues to use the existing `/documents`,
+`/query`, and `/health` API calls.
 
 ### `/documents`
 
@@ -336,11 +340,18 @@ A document-management page with:
 
 A focused search/answer experience with:
 
-- Question form
-- Answer panel
-- Citation cards
-- Timings
-- Example questions
+- Conversation history with inline citation buttons and evidence cards
+- A textarea with Ctrl/Cmd+Enter submission, an Advanced passage-count control,
+  and plain-text example links
+- A live retrieval/generation status, elapsed time, and request cancellation
+- A visual timing strip and a calm refusal state
+- Error-category messages with retry actions
+
+The current `/query` response includes cited snippets and pipeline timings, but
+does not return similarity scores, the refusal threshold, uncited retrieved
+passages, or token counts. The interface labels those details as unavailable
+instead of inferring or fabricating them; adding those values requires a
+separate API-contract change.
 
 ## Visual Requirements
 

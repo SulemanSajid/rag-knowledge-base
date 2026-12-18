@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ApiError, queryKnowledge } from "@/lib/api";
 import type { QueryResponse } from "@/lib/types";
 
 interface QueryFormProps {
-  onResult: (result: QueryResponse) => void;
-  onError: (message: string) => void;
+  onResult: (result: QueryResponse, question: string) => void;
   disabled?: boolean;
+  disabledMessage?: string;
+  onOpenLibrary: () => void;
 }
 
 const EXAMPLE_QUESTIONS = [
@@ -18,111 +19,229 @@ const EXAMPLE_QUESTIONS = [
 
 export function QueryForm({
   onResult,
-  onError,
   disabled = false,
+  disabledMessage = "Your library is empty. Add a document before asking a question.",
+  onOpenLibrary,
 }: QueryFormProps) {
   const [question, setQuestion] = useState("");
   const [topK, setTopK] = useState(8);
   const [submitting, setSubmitting] = useState(false);
+  const [stage, setStage] = useState<"retrieving" | "generating">("retrieving");
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [errorMessage, setErrorMessage] = useState("");
+  const activeRequest = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (!submitting) {
+      return;
+    }
+
+    const timer = window.setInterval(
+      () => setElapsedSeconds((elapsed) => elapsed + 1),
+      1000,
+    );
+    return () => window.clearInterval(timer);
+  }, [submitting]);
+
+  function onQuestionKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      void submitQuestion();
+    }
+  }
 
   async function submitQuestion(event?: FormEvent) {
     event?.preventDefault();
     const trimmedQuestion = question.trim();
     if (!trimmedQuestion) {
-      onError("Enter a question before submitting.");
+      const message = "Enter a question before submitting.";
+      setErrorMessage(message);
       return;
     }
 
+    const controller = new AbortController();
+    activeRequest.current = controller;
     setSubmitting(true);
-    onError("");
+    setStage("retrieving");
+    setElapsedSeconds(0);
+    setErrorMessage("");
+    const generationTimer = window.setTimeout(
+      () => setStage("generating"),
+      1500,
+    );
     try {
       const result = await queryKnowledge({
         question: trimmedQuestion,
         top_k: topK,
-      });
-      onResult(result);
+      }, controller.signal);
+      onResult(result, trimmedQuestion);
+      setQuestion("");
     } catch (error) {
-      onError(
-        error instanceof ApiError
-          ? error.message
-          : "Unable to ask the knowledge base.",
-      );
+      if (!controller.signal.aborted) {
+        const message = queryErrorMessage(error);
+        setErrorMessage(message);
+      }
     } finally {
+      window.clearTimeout(generationTimer);
+      activeRequest.current = null;
       setSubmitting(false);
     }
   }
 
+  function cancelRequest() {
+    activeRequest.current?.abort();
+  }
+
+  function chooseExample(example: string) {
+    setQuestion(example);
+    setErrorMessage("");
+  }
+
+  function queryErrorMessage(error: unknown) {
+    if (!(error instanceof ApiError)) {
+      return "We couldn't reach the knowledge base. Check your connection and try again.";
+    }
+
+    switch (error.status) {
+      case 401:
+        return "The API key isn't configured correctly. Check the service settings.";
+      case 408:
+        return "The request took too long. Try again.";
+      case 422:
+        return "That question couldn't be processed. Try rephrasing it.";
+      case 429:
+        return "Too many requests right now. Wait a moment, then try again.";
+      case 502:
+      case 503:
+        return "The chat model isn't available. Is Ollama running?";
+      case 0:
+        return "We couldn't reach the knowledge base. Check that the service is running.";
+      default:
+        return "Something went wrong while answering. Please try again.";
+    }
+  }
+
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="mb-4">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">
-          Ask the knowledge base
-        </p>
-        <h2 className="mt-1 text-lg font-semibold text-slate-950">
-          Question
+    <section className="panel query-panel" aria-labelledby="question-heading">
+      <div className="query-header">
+        <h2 id="question-heading" className="query-title">
+          Ask a question
         </h2>
+        <p className="query-description">
+          Get an answer grounded in the documents in your library.
+        </p>
       </div>
 
-      <form className="space-y-4" onSubmit={submitQuestion}>
-        <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-slate-700">
-            Your question
-          </span>
-          <textarea
-            value={question}
-            onChange={(event) => setQuestion(event.target.value)}
-            rows={4}
-            disabled={submitting || disabled}
-            placeholder="Ask about a policy, warranty, meeting, or document..."
-            className="w-full resize-y rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-950 outline-none placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50"
-          />
+      <form onSubmit={submitQuestion}>
+        <label htmlFor="question-input" className="field-label">
+          Your question
         </label>
+        <textarea
+          id="question-input"
+          value={question}
+          onChange={(event) => setQuestion(event.target.value)}
+          onKeyDown={onQuestionKeyDown}
+          rows={4}
+          disabled={submitting || disabled}
+          placeholder="Ask about a policy, warranty, meeting, or document..."
+          className="text-input"
+        />
 
-        <label className="flex items-center justify-between gap-4 text-sm text-slate-600">
-          <span className="font-semibold">Retrieved passages</span>
-          <select
-            value={topK}
-            onChange={(event) => setTopK(Number(event.target.value))}
-            disabled={submitting || disabled}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-blue-600"
+        <details className="advanced-controls">
+          <summary>Advanced</summary>
+          <label htmlFor="top-k" className="passage-control">
+            <span>Passages: {topK}</span>
+            <select
+              id="top-k"
+              value={topK}
+              onChange={(event) => setTopK(Number(event.target.value))}
+              disabled={submitting || disabled}
+              className="select-input"
+              aria-label="Passages"
+            >
+              {[3, 5, 8, 10].map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+        </details>
+
+        <div className="query-actions">
+          <button
+            type="submit"
+            disabled={submitting || disabled || !question.trim()}
+            className="button button-primary"
           >
-            {[3, 5, 8, 10].map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <button
-          type="submit"
-          disabled={submitting || disabled || !question.trim()}
-          className="min-h-11 w-full rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {submitting ? "Searching..." : "Ask question"}
-        </button>
-        <p className="sr-only" aria-live="polite">
-          {submitting ? "Searching the knowledge base" : ""}
-        </p>
+            Ask question
+          </button>
+          <span className="keyboard-hint">Ctrl / ⌘ + Enter</span>
+        </div>
       </form>
 
-      <div className="mt-4">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-          Examples
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {EXAMPLE_QUESTIONS.map((example) => (
-            <button
-              key={example}
-              type="button"
-              disabled={submitting || disabled}
-              onClick={() => setQuestion(example)}
-              className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-blue-300 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {example}
-            </button>
-          ))}
+      {disabled ? (
+        <div className="empty-library-notice">
+          <p>{disabledMessage}</p>
+          <button type="button" className="text-link" onClick={onOpenLibrary}>
+            Open your library
+          </button>
         </div>
+      ) : null}
+
+      {submitting ? (
+        <section
+          className="query-loading"
+          role="status"
+          aria-live="polite"
+          aria-label="Answer in progress"
+        >
+          <div className="skeleton-lines" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div className="loading-status">
+            <span className="loading-indicator" aria-hidden="true" />
+            <span>
+              {stage === "retrieving"
+                ? "Retrieving passages"
+                : "Generating answer"}
+            </span>
+            <span className="mono elapsed-time">{elapsedSeconds}s</span>
+          </div>
+          <button type="button" className="button cancel-button" onClick={cancelRequest}>
+            Cancel
+          </button>
+        </section>
+      ) : null}
+
+      {errorMessage ? (
+        <div role="alert" className="query-error">
+          <p>{errorMessage}</p>
+          <button
+            type="button"
+            className="button retry-button"
+            disabled={disabled}
+            onClick={() => void submitQuestion()}
+          >
+            Retry
+          </button>
+        </div>
+      ) : null}
+
+      <div className="example-list" aria-label="Example questions">
+        {EXAMPLE_QUESTIONS.map((example) => (
+          <button
+            key={example}
+            type="button"
+            disabled={submitting || disabled}
+            onClick={() => chooseExample(example)}
+            className="example-link"
+          >
+            {example}
+          </button>
+        ))}
       </div>
     </section>
   );

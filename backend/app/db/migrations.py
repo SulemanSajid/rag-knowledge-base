@@ -8,6 +8,10 @@ from app.db.migration_0002_embedding_dimensions import (
     check_embedding_dimension,
     embedding_configuration_needs_migration,
 )
+from app.db.migration_0003_sentence_support import (
+    MIGRATION_VERSION as SENTENCE_SUPPORT_MIGRATION_VERSION,
+    apply_sentence_support_migration,
+)
 
 INITIAL_SCHEMA = (
     "CREATE EXTENSION IF NOT EXISTS vector",
@@ -131,6 +135,17 @@ def run_migrations(
                     cursor,
                     embedding_dimensions,
                     embedding_model,
+                )
+
+            cursor.execute(
+                "SELECT version FROM schema_migrations WHERE version = %s",
+                (SENTENCE_SUPPORT_MIGRATION_VERSION,),
+            )
+            if cursor.fetchone() is None:
+                apply_sentence_support_migration(cursor)
+                cursor.execute(
+                    "INSERT INTO schema_migrations (version) VALUES (%s)",
+                    (SENTENCE_SUPPORT_MIGRATION_VERSION,),
                 )
 
             check_embedding_dimension(cursor, embedding_dimensions)

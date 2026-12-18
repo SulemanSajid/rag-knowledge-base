@@ -30,12 +30,21 @@ export interface QueryTimings {
   total_ms: number;
 }
 
+export interface SentenceSupport {
+  sentence_index: number;
+  sentence: string;
+  citation_numbers: number[];
+  supported: boolean;
+  missing_facts: string[];
+}
+
 export interface QueryResponse {
   answer: string;
   refused: boolean;
   citations: QueryCitation[];
   citation_valid: boolean;
   invalid_citations: number[];
+  sentence_support: SentenceSupport[];
   timings: QueryTimings;
 }
 

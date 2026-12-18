@@ -106,6 +106,24 @@ def score_question(
     answer = response.get("answer") if response is not None else None
     refused = response.get("refused") if response is not None else None
     citations = response.get("citations", []) if response is not None else []
+    sentence_support = (
+        response.get("sentence_support", []) if response is not None else []
+    )
+    if not isinstance(sentence_support, list):
+        sentence_support = []
+    support_results = [
+        support
+        for support in sentence_support
+        if isinstance(support, dict) and isinstance(support.get("supported"), bool)
+    ]
+    supported_sentence_count = sum(
+        support["supported"] for support in support_results
+    )
+    groundedness_rate = (
+        supported_sentence_count / len(support_results)
+        if support_results
+        else None
+    )
     citation_valid = (
         response.get("citation_valid") is True if response is not None else False
     )
@@ -168,6 +186,10 @@ def score_question(
         "hit": source_rank is not None,
         "reciprocal_rank": 1 / source_rank if source_rank is not None else 0.0,
         "citation_valid": citation_valid,
+        "sentence_support": sentence_support,
+        "groundedness_rate": groundedness_rate,
+        "cited_sentence_count": len(support_results),
+        "supported_sentence_count": supported_sentence_count,
         "grounded": grounded,
         "citations": citations,
         "top_score": top_score,
@@ -191,6 +213,12 @@ def aggregate_metrics(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     answerable = [result for result in results if result["answerable"]]
     denominator = len(answerable)
     count = len(results)
+    cited_sentence_count = sum(
+        int(result.get("cited_sentence_count", 0)) for result in results
+    )
+    supported_sentence_count = sum(
+        int(result.get("supported_sentence_count", 0)) for result in results
+    )
     stage_latencies = {
         stage: [
             float(result["timings"][stage])
@@ -238,6 +266,11 @@ def aggregate_metrics(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "groundedness": (
             sum(bool(result["grounded"]) for result in answerable) / denominator
             if denominator
+            else None
+        ),
+        "groundedness_rate": (
+            supported_sentence_count / cited_sentence_count
+            if cited_sentence_count
             else None
         ),
         "exact_answer_match_rate": (
@@ -312,16 +345,18 @@ def _persist_metrics(
     connection.execute(
         """
         INSERT INTO eval_runs (
-          config_name, hit_rate, mrr, groundedness, refusal_accuracy,
+          config_name, hit_rate, mrr, groundedness, groundedness_rate,
+          refusal_accuracy,
           p50_ms, p95_ms, avg_cost_usd
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         """,
         (
             config_name,
             metrics["hit_rate_at_k"],
             metrics["mrr"],
             metrics["groundedness"],
+            metrics["groundedness_rate"],
             metrics["refusal_accuracy"],
             p50_ms,
             p95_ms,
